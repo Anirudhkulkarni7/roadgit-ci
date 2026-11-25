@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="200" viewBox="0 0 540 200" fill="none">
+  <defs>
+    <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse" patternTransform="matrix(1 .48 -1 .48 0 0)">
+      <path d="M25 0H0v25" stroke="#4d857d" stroke-width="1" opacity=".37"/>
+    </pattern>
+    <pattern id="tarmac" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 3h1m4 4h1" stroke="#729690" opacity=".3"/>
+    </pattern>
+    <pattern id="stripes" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(38)">
+      <path d="M0 0h5v10H0z" fill="#182f33"/>
+    </pattern>
+    <path id="deck" d="m47 149 32-22 53 2 45-27 65 2 94-52 121 26-36 23-48-1-63 36-59 2-84 49-79-13z"/>
+    <g id="cone">
+      <path d="m-7 1 7-4 8 4-7 4z" fill="#23393c" stroke="#76b7a2" stroke-width=".8"/>
+      <path d="m-4 0 3-12 2-.5L5 0 1 2z" fill="#eab27a"/>
+      <path d="m-2.3-6.8 4.2-.4.8 2.7-5.9.4z" fill="#ece5ce"/>
+    </g>
+    <g id="barricade">
+      <path d="m0 0 34-18v10L0 10z" fill="#c59054"/>
+      <path d="m0 0 34-18v10L0 10z" fill="url(#stripes)"/>
+      <path d="m0 0 34-18 2 1L2 1zm34-18 2 1v10l-2-1z" fill="#f1c381"/>
+      <path d="M4 8v7m25-28v7" stroke="#92a9a3" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="540" height="200" fill="url(#grid)"/>
+  <g stroke="#447169" stroke-width=".8" opacity=".65">
+    <path d="m62 100 61-35 52 2 45-24 62 1 44-24m-282 93 81-44 48 2 47-24 65 1 43-25m57 164 39-24 30 1 63-38m-140 66 48-26 29 1 67-39"/>
+    <path d="m89 59 31-17 38 1-28 17zm75-14 45-23 55 1-44 22zm220 113 32-18 22 1-31 18zm68-40 33-17 22 1-31 17z"/>
+  </g>
+  <use href="#deck" transform="translate(0 12)" fill="#112d30" stroke="#40645e"/>
+  <use href="#deck" transform="translate(0 6)" fill="#1c3a3a" stroke="#42645f"/>
+  <use href="#deck" fill="#2b4646" stroke="#8db0a4" stroke-width="1.2"/>
+  <use href="#deck" fill="url(#tarmac)"/>
+  <path d="m66 151 41-1 52-27 76 2 113-60 78 15m-286 93 85-47m102-29 58 1" stroke="#b4c2ab" stroke-width="1.3" stroke-dasharray="9 7" opacity=".85"/>
+  <path d="m106 152 51 1 68-35 61-1 65-37" stroke="#59ecd0" opacity=".17" stroke-width="7"/>
+  <path d="m106 152 51 1 68-35 61-1 65-37" stroke="#6be3c4" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="m157 153 39 8 59-33 20-11" stroke="#e5ad64" stroke-width="2" stroke-dasharray="4 3"/>
+  <g fill="#163337" stroke="#8af5d8" stroke-width="2"><ellipse cx="106" cy="152" rx="5" ry="3"/><ellipse cx="225" cy="118" rx="5" ry="3"/><ellipse cx="351" cy="80" rx="5" ry="3"/></g>
+  <use href="#barricade" x="248" y="101"/><use href="#barricade" x="294" y="128"/>
+  <use href="#cone" x="236" y="104"/><use href="#cone" x="287" y="82"/><use href="#cone" x="284" y="133"/><use href="#cone" x="334" y="107"/>
+  <g stroke="#7ac3af" stroke-width="1" opacity=".7"><path d="m152 119-30-15H86m266-29 23-22h30"/><circle cx="84" cy="104" r="2"/><circle cx="408" cy="53" r="2"/></g>
+</svg>
