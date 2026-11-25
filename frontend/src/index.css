@@ -1,18 +1,31 @@
-
 @import "tailwindcss";
 
 :root {
-  font-family: Inter, Arial, sans-serif;
-  color: #f1f5f9;
-  background-color: #0b1220;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #e6edf5;
+  background: #0b1018;
+  color-scheme: dark;
   font-synthesis: none;
+  --panel: #121923;
+  --line: #29323f;
+  --muted: #9aa7b7;
+  --accent: #55dfcf;
+  --mono: "IBM Plex Mono", Consolas, monospace;
 }
-
-body {
-  margin: 0;
-  min-width: 320px;
-}
-
-button {
-  cursor: pointer;
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button, input { transition: background-color .16s ease, border-color .16s ease, color .16s ease; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3, h4, p, dl, dd { margin: 0; }
+h1 { font-size: clamp(29px, 2.5vw, 39px); font-weight: 660; letter-spacing: -.05em; line-height: 1.12; }
+h2 { font-size: 15px; letter-spacing: -.018em; font-weight: 620; }
+svg { flex: none; }
+[hidden] { display: none !important; }
+.panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.mono { font-family: var(--mono); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

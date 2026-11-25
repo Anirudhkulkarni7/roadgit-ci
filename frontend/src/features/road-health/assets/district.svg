@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
+  <defs>
+    <!-- Fixed block plans, drawn in several orientations for the illustrative district. -->
+    <pattern id="blocks" width="88" height="70" patternUnits="userSpaceOnUse">
+      <rect width="88" height="70" fill="#1c2b3b"/>
+      <path d="M0 0h88v70M0 37h88M54 0v70" fill="none" stroke="#445366" stroke-width="2.8"/>
+      <g fill="#2d3e50" stroke="#415264" stroke-width=".7">
+        <path d="M5 5h20v11H16v12H5z"/><path d="M30 4h18v25H31z"/>
+        <path d="M60 6h19v10H65v13h-5z"/><rect x="70" y="21" width="11" height="9"/>
+        <path d="M5 43h14v20H5zM24 43h20v8h-9v12H24zM60 42h20v20H68V51h-8z"/>
+      </g>
+      <path d="M9 8h12M34 7h11M8 46h8M72 45h6" stroke="#4e5d6f" opacity=".65"/>
+      <path d="M2 33h47m9 32h22" stroke="#243847" stroke-width="2"/>
+    </pattern>
+    <pattern id="west" width="88" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(-22) scale(.84)"><rect width="88" height="70" fill="url(#blocks)"/></pattern>
+    <pattern id="south" width="88" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(29) scale(.88)"><rect width="88" height="70" fill="url(#blocks)"/></pattern>
+    <pattern id="east" width="88" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(-54) scale(.76)"><rect width="88" height="70" fill="url(#blocks)"/></pattern>
+    <pattern id="trees" width="19" height="18" patternUnits="userSpaceOnUse">
+      <rect width="19" height="18" fill="#1c3939"/><circle cx="4" cy="6" r="2.9" fill="#284844"/><circle cx="15" cy="14" r="2.4" fill="#24413e"/>
+    </pattern>
+    <path id="river" d="M649 -42 C629 15 688 45 678 93 C672 132 679 156 711 186 S775 236 742 278 S664 311 655 354 S671 412 634 460"/>
+    <path id="main" d="M-30 386 93 325 174 307 249 286 317 264 369 235 Q375 232 381 228 L439 190 Q446 186 451 177 L481 125 520 68 570 -26
+      M-25 225 84 178 143 159 191 140 267 106 Q277 101 288 102 L327 103 418 106 474 82 586 63 808 5
+      M21 -24 78 89 115 156 Q128 173 142 181 L214 222 277 262 331 298 395 345 509 439
+      M-20 182 70 232 158 282 193 302 257 339 Q263 342 277 344 L307 347 389 360 449 387 527 434
+      M385 448 445 391 508 323 Q523 309 542 303 L586 283 Q604 275 615 258 L636 223 673 169 714 133 822 80
+      M300 -25 335 38 370 105 412 144 452 177 486 207 525 245 585 283 657 312 819 338"/>
+    <path id="secondary" d="M-16 76 96 32 189 -7 M-12 131 87 93 207 45 262 38 335 38 388 22 421 -4
+      M89 -10 122 62 159 149 180 193 214 222 240 268 267 335 309 428
+      M189 -16 225 62 245 113 277 171 316 203 337 251 362 301 389 360 408 425
+      M-19 290 66 260 144 231 212 194 277 171 340 137 385 120 418 106
+      M-18 406 77 363 141 343 174 307 196 260 214 222 M51 436 96 386 141 343
+      M149 438 190 379 204 354 213 314 M236 435 267 380 285 344
+      M343 429 377 388 412 350 465 288 505 244 544 201 575 149 606 106 659 35
+      M373 -12 403 49 438 95 465 145 502 175 544 201 584 230 615 258 676 291
+      M447 -13 465 28 505 57 552 92 606 106 662 126
+      M463 394 519 374 590 352 657 334 M557 424 576 382 609 335 629 302
+      M711 -6 737 41 776 83 812 108 M688 401 748 380 815 372 M722 140 763 173 814 207"/>
+    <clipPath id="park"><path d="m25 313 44-56 56-20 49 29-17 33-58 17-44 18z"/></clipPath>
+  </defs>
+  <rect width="800" height="420" fill="url(#west)"/>
+  <path d="M-10 180 216 222 395 345 510 430H-10z" fill="url(#south)"/>
+  <path d="M305 -12 573 -12 481 125 439 190 316 264 279 178 245 115z" fill="url(#south)"/>
+  <path d="M571 -10 802 -10 802 421 500 421 394 346 316 264 439 190 481 125z" fill="url(#east)"/>
+  <g fill="url(#trees)" stroke="#35524d" stroke-width="2">
+    <path d="m25 313 44-56 56-20 49 29-17 33-58 17-44 18z"/>
+    <path d="M348 37 385 25 406 53 385 69 369 66z"/>
+    <path d="m556 84 33-12 42-10-34 39-21-4z"/>
+    <path d="M618 155q22-16 42-22l17 33-38 49-27-19z"/>
+    <path d="m460 304 26-26 13 12-18 13-9 13z"/>
+    <path d="M694 340q40-42 67-40l37 10 6 17-12 17-53-10-48 25z"/>
+  </g>
+  <g clip-path="url(#park)" fill="none" stroke="#506358" stroke-width="1.5">
+    <path d="M23 328q40-51 96-59l41-23M72 250l27 24q-5 27 24 39M51 314l68-24 40-21"/>
+  </g>
+  <use href="#secondary" fill="none" stroke="#132230" stroke-width="8"/>
+  <use href="#secondary" fill="none" stroke="#4a5868" stroke-width="4"/>
+  <use href="#river" fill="none" stroke="#233e40" stroke-width="69"/>
+  <use href="#river" fill="none" stroke="#456268" stroke-width="53"/>
+  <use href="#river" fill="none" stroke="#193c52" stroke-width="49"/>
+  <use href="#river" fill="none" stroke="#21465a" stroke-width="32" opacity=".9"/>
+  <path d="M648-20q-4 33 13 61m20 92q2 24 24 44m32 90q-5 14-21 24m-61 80q-3 18-8 33" fill="none" stroke="#346074" stroke-width="1.4"/>
+  <use href="#main" fill="none" stroke="#142434" stroke-width="11" stroke-linejoin="round"/>
+  <use href="#main" fill="none" stroke="#64707b" stroke-width="6.4" stroke-linejoin="round"/>
+  <use href="#main" fill="none" stroke="#344150" stroke-width="3.8" stroke-linejoin="round"/>
+  <path d="M-20 29 127 14 223 21Q268 23 314-4M783-10q-68 124 18 207" fill="none" stroke="#67707b" stroke-width="3" stroke-dasharray="4 3"/>
+</svg>
