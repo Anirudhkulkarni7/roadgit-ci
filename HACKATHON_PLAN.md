@@ -1,0 +1,132 @@
+# ROAD.GIT CI — Configure 2026 Hackathon Plan
+
+> **Living project checklist.** Update this document whenever a decision, test result or official requirement changes. This is a plan, not proof of implemented behavior.
+
+## Project identity
+- **Team:** FleetGuard Labs
+- **Team ID:** CFG-254W
+- **Project:** ROAD.GIT CI
+- **Tagline:** Cars detect it. Engineers fix it. Cars verify it.
+- **Primary domain:** Connected Vehicle Insights
+- **Target user:** Road maintenance / municipal engineering teams
+- **Idea:** Simulated vehicle observations provide evidence of possible road-surface defects; engineers manage repair pull requests; new observations help verify whether conditions improved.
+- **Data and safety:** Synthetic/licensed events only. No access to or control of live vehicles or road infrastructure.
+
+## Status as of November 27, 2026
+
+### Completed
+- [x] Hackathon team registration and Discord team post.
+- [x] Private Discord team thread **FleetGuard Labs** under **#team-discussions**, with Abhishek included.
+- [x] GitHub repository and React/Vite/TypeScript frontend.
+- [x] **Live Road Health:** illustrative SVG Bengaluru-style map, four selectable road segments, statuses, observation details, road directory/search.
+- [x] **Repair Pull Requests:** static sample PRs, status filters, details, conflict example, local draft preview (not persisted).
+- [x] **Road CI Checks:** static example passed/failed/insufficient results, before/after sample profiles and verification stages.
+- [x] Road selection now carries context into the Repair Requests screen (commit `297a30893c588339f9ed6e419f3f997e4ab18ed9`).
+- [x] User reported five manual navigation tests passed; frontend lint and build passed.
+- [x] Organizer's Condense Getting Started video reviewed.
+
+### Pending / blocked
+- [ ] Receive organizer-provided Condense invitation and Kafka dashboard credentials; **do not self-register**.
+- [ ] Enter assigned workspace and complete organizer-authorized environment check / sample pipeline.
+- [ ] Inspect actual simulator telemetry JSON and available fields. **Road vibration / acceleration availability is not confirmed.**
+- [ ] Confirm exact team Kafka prefix, ACL, connection parameters, sample templates and permitted resources.
+- [ ] Build project-specific backend and streaming pipeline **only after the official build window opens**.
+- [ ] Integrate live telemetry-driven evidence, repair workflow and verification results into React.
+- [ ] Test genuine end-to-end behavior with real Kafka messages and actual Condense processing.
+- [ ] Prepare final demo video, architecture diagram, README, declarations, public repository and official submission.
+
+## Existing sample roads (static UI fixtures)
+| Road ID | Road name | Current preview status |
+|---|---|---|
+| RD-012 | Market Road | Defect detected |
+| RD-008 | Station Road | Under review |
+| RD-021 | Lake Road | Healthy |
+| RD-035 | Park Avenue | Healthy |
+
+The map and road locations are **illustrative, not real municipal GIS data**. All observations and charts currently use hand-authored fixtures.
+
+## Proposed architecture (not implemented yet)
+```text
+Vehicle Data Simulator (synthetic events)
+  -> Kafka topic: raw vehicle observations
+  -> Condense connectors / streaming transform
+  -> Kafka topic: processed road evidence
+  -> Node.js backend (Kafka consumer + API/state + repair workflows)
+  -> React frontend (road health, repair PRs, road CI checks)
+```
+- **Backend** and **Condense transform** are separate. Node.js backend code is not simply copied into Condense.
+- Custom transform code may be developed in VS Code, committed to GitHub, and imported through Condense's supported application/Git workflow. Verify the assigned editor, starter template, publish and deploy steps before implementing.
+- Topic names are placeholders; use **only** the actual assigned team prefix.
+- Prefer **four roads with one convincing end-to-end scenario** over adding many decorative roads.
+- Detect *possible* surface irregularities rather than claiming a single vibration event proves a pothole. Handle missing sensors, unreliable GPS, speed variation, repeated observations and insufficient evidence honestly.
+
+## Recommended implementation order — during build window only
+1. **Prove data flow:** actual simulator -> assigned Kafka topic; inspect received messages, not only connector status.
+2. **Prove Condense processing:** transform real incoming events into an observable processed output topic; verify in Kafka and Condense logs.
+3. **Build Node.js backend:** consume processed messages; expose application state; reconnect on broker interruption; keep credentials in env vars.
+4. **Connect the map:** display real processed road evidence and visible status changes with a clear simulated/live demo label.
+5. **Repair PR workflow:** support a simple meaningful repair lifecycle with understandable state and conflict handling.
+6. **Road CI verification:** after a simulated repair, compare suitable before/after observations; report Passed / Failed / Insufficient Data with transparent thresholds and assumptions.
+7. **Quality + submission:** run lint/build, manual full-flow test, reproduce from clean setup, redact secrets, document limitations, and record demo.
+
+**Scope protection:** If the schedule is tight, prioritize a genuinely running Condense pipeline and one complete demonstrable road scenario before visual polish or more features.
+
+## Condense onboarding check
+- [ ] Accept invite from registered email -> create password -> email OTP -> select assigned organization -> Access Environment.
+- [ ] Confirm correct team workspace and review starter kit / sample pipeline (allowed prebuild environment check).
+- [ ] Sign into organizer-supplied Kafka portal; choose provided hackathon cluster, **not Add Cluster**.
+- [ ] Note broker, security protocol, auth mechanism and exact team topic / consumer-group prefixes **privately**.
+- [ ] Inspect actual telemetry fields and sample events before deciding the detection formula.
+- [ ] In Condense: Library -> Data Simulator -> configure type, interval, topic, bootstrap and Kafka authentication -> deploy authorized sample.
+- [ ] Confirm messages in Kafka, inspect offsets/payload and troubleshoot connection or ACL errors via logs.
+- [ ] For custom code **during build**: Applications -> JavaScript -> editor/Git -> env configuration -> build/publish -> deploy -> observability.
+- [ ] Use #condense-help / organizers if blocked; never post access keys in chat, public channels, code, demo or AI prompts.
+
+**Limits from official rules:** maximum **10 deployed connectors** per team. Inactive uncommitted application drafts can be automatically deleted after **3 hours**; commit to Git regularly. Shared Kafka is temporary and has no availability guarantee.
+
+## Rules and milestones
+- **November 27, 2026:** official kickoff and permitted prebuild environment checks; watch Discord/email for access.
+- **November 28, 2026, 00:00 IST:** project-specific backend and streaming pipeline work may begin.
+- **November 29, 2026, 23:59 IST:** official submission deadline. Submit early.
+- Prebuilt **frontend** is permitted if disclosed; prebuilt project-specific **backend/pipeline** is not.
+- Core ingestion/processing/transformation/routing must genuinely run on Condense; offline-only or decorative pipelines do not qualify.
+- Use synthetic/licensed data; no sensitive data or secret values in Kafka topics or public artifacts.
+- Only authorized team-prefix Kafka resources; no other teams' resources.
+- AI tools are allowed with disclosure of tools, outputs and validation.
+- Keep real commits and authorship; private repo during build is allowed, but make it **public** before submission.
+- Add an appropriate permissive OSS license (e.g., MIT or Apache-2.0); validate third-party assets/licenses before submission.
+
+## Video and presentation plan
+- **Tool preference:** Microsoft Clipchamp for screen recording, editing and AI text-to-speech; optional OBS if screen capture needs more control.
+- **Video maximum:** five minutes. Record **actual running** Kafka events -> Condense pipeline / transformed output -> visible React update -> repair / CI scenario.
+- Clearly say which vehicles, roads and repairs are simulated, and which measurements / results are based on actual processed sample events.
+- Prepare a narrated script, generate AI voice if used, and disclose AI-assisted narration.
+- Export MP4, upload to a link judges can open (e.g., unlisted YouTube), test accessibility in an incognito window.
+- Never show secrets in the video.
+
+## Final submission checklist — official Google Form in Discord #announcements
+- [ ] Team ID/name/members/leader contact.
+- [ ] Project title, summary, user and mobility problem.
+- [ ] Working Condense pipeline link or safe judge-access instructions.
+- [ ] Architecture diagram including sources, Kafka, Condense stages, outputs, application and external services.
+- [ ] Accessible demonstration video **<= 5 minutes**.
+- [ ] Public GitHub repo link and **full commit SHA** to judge.
+- [ ] Reproducible root README: setup, dependencies, environment variable names (not values), data generator, demo steps.
+- [ ] Write-up: solution, tech stack, Condense usage, challenges, limitations and next steps.
+- [ ] Reused code / assets / licenses / AI and outside help disclosure; maintain `AI_USAGE.md`.
+- [ ] Optional live-app link.
+- [ ] Verify secrets have never been committed (check git history), and links all work outside the team's account.
+- [ ] Save Google Form submission receipt and timestamp. **Posting on Discord is not a submission.**
+
+## Judging weights (Official Rules, Section 12)
+- Condense effectiveness **30%**
+- Mobility relevance and impact **25%**
+- Technical completeness **20%**
+- Innovation and creativity **15%**
+- Presentation and clarity **10%**
+
+## Working agreement
+- Make one verifiable change at a time; inspect before editing and run checks.
+- Assistant should propose and prioritize the next concrete task proactively within each active conversation. It cannot watch Discord or Codex in the background without a configured automation.
+- Do not claim completion without evidence. Update this document after major milestones.
+- The official rules and live organizer announcements supersede this planning document.
