@@ -1,15 +1,17 @@
 import { useRef, useState } from 'react'
 import { MapPin, Plus } from 'lucide-react'
 import { requests, statuses } from './fixtures'
-import type { Status, RepairRequest } from './fixtures'
+import type { Status, RepairRequest, Segment } from './fixtures'
 import { RequestQueue } from './RequestQueue'
 import { RequestDetails } from './RequestDetails'
 import { RequestForm } from './RequestForm'
 import { StatusIcon } from './RequestStatus'
 import './repair-requests.css'
 
-export function RepairRequests() {
-  const [selected, setSelected] = useState(requests[0])
+export function RepairRequests({ initialRoad }: { initialRoad?: Segment }) {
+  const [selected, setSelected] = useState(() =>
+    initialRoad ? requests.find(item => item.roadId === initialRoad.id) : requests[0]
+  )
   const [filter, setFilter] = useState<Status | null>(null)
   const [creating, setCreating] = useState(false)
   const details = useRef<HTMLElement>(null)
@@ -18,7 +20,7 @@ export function RepairRequests() {
   function toggleFilter(status: Status) {
     const next = filter === status ? null : status
     setFilter(next)
-    if (next && selected.status !== next) {
+    if (next && selected?.status !== next) {
       const first = requests.find(item => item.status === next)
       if (first) setSelected(first)
     }
@@ -50,8 +52,11 @@ export function RepairRequests() {
     </div>
     <div className="pr-columns">
       <RequestQueue items={items} selected={selected} filter={filter} onSelect={inspect} onClear={() => setFilter(null)}/>
-      <aside ref={details} id="pr-details" tabIndex={-1} className="panel pr-details" aria-label={'Details of repair PR ' + selected.id}>
-        <RequestDetails item={selected}/>
+      <aside ref={details} id="pr-details" tabIndex={-1} className="panel pr-details" aria-label={selected ? 'Details of repair PR ' + selected.id : 'Request details'}>
+        {selected ? <RequestDetails item={selected}/> : <div className="pr-detail-body">
+          <h2>No repair requests{initialRoad && ' for ' + initialRoad.name}</h2>
+          <p className="pr-description">This static preview includes no repair PRs{initialRoad && ' for ' + initialRoad.id}.</p>
+        </div>}
       </aside>
     </div>
     {creating && <RequestForm onDismiss={() => setCreating(false)}/>}

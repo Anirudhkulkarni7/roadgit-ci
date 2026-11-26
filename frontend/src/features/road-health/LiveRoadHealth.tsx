@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
 import { roads } from './sampleRoads'
+import type { Road } from './sampleRoads'
 import { NetworkSummary } from './NetworkSummary'
 import { CityMap } from './CityMap'
 import { RoadDetails } from './RoadDetails'
 import { RoadDirectory } from './RoadDirectory'
 import './road-health.css'
 
-export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: () => void }) {
+export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: (road: Road) => void }) {
   const [selected, select] = useState(roads[0])
 
   return (
@@ -19,7 +20,7 @@ export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: () => void })
       <NetworkSummary />
       <div className="map-layout">
         <CityMap selected={selected} onSelect={select} />
-        <RoadDetails road={selected} onOpenRepairs={onOpenRepairs} />
+        <RoadDetails road={selected} onOpenRepairs={() => onOpenRepairs(selected)} />
       </div>
       <RoadDirectory selected={selected} onSelect={select} />
     </div>

@@ -5,7 +5,7 @@ import { RequestStatus, StatusIcon } from './RequestStatus'
 
 interface QueueProps {
   items: RepairRequest[]
-  selected: RepairRequest
+  selected: RepairRequest | undefined
   filter: Status | null
   onSelect: (request: RepairRequest) => void
   onClear: () => void
@@ -24,7 +24,7 @@ export function RequestQueue({ items, selected, filter, onSelect, onClear }: Que
       {items.map(item => {
         const segment = getSegment(item.roadId)
         return <li key={item.id}>
-          <button className="pr-row" data-status={item.status} aria-pressed={item.id === selected.id}
+          <button className="pr-row" data-status={item.status} aria-pressed={item.id === selected?.id}
             aria-controls="pr-details" onClick={() => onSelect(item)}>
             <span className="pr-row-icon"><StatusIcon status={item.status} size={18}/></span>
             <span className="pr-row-body">
