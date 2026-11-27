@@ -1,0 +1,14 @@
+{
+  "name": "fleetguard-road-signals",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FleetGuard Labs telemetry processing application for ROAD.GIT CI",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "kafkajs": "^2.2.4"
+  }
+}
