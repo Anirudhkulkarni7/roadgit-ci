@@ -145,14 +145,15 @@ Vehicle Data Simulator (synthetic events)
 ### 00:31 IST: Kafka dashboard manual diagnostic publish/consume verified
 - [x] Published one **diagnostic-only** record to `fleetguard-labs_raw-events`, partition 0, key `fleetguard-test-001`.
 - [x] Fetched the same record from partition 0, offset 0, confirming dashboard publish and read work.
-- [ ] **Simulator→Kafka remains unverified**: simulator generates 5-truck telemetry in logs, but no vehicle records observed in Kafka. Next inspect the deployed simulator's non-secret environment/configuration settings and Kafka producer behavior. Do not add a duplicate connector until root cause is isolated.
+- [x] **Simulator→Kafka verified at ~00:56 IST**: initial blocker isolated with Condense mentor Abhishek: the simulator's configured Kafka password was incorrect. The correct credentials were entered privately in the connector configuration. Fresh `fleet_telemetry` records now appear in Kafka; screenshot of partition 0 shows Size 75, First Offset 0, Last Offset 74, with `TRUCK_001`/`TRUCK_004` payloads at offsets 1–6. No credentials saved in GitHub. The first record at offset 0 remains our manual diagnostic event.
 
 
 - [x] **00:02 IST:** Created first team-prefixed Kafka topic `fleetguard-labs_raw-events` through Kafka Dashboard; screenshot confirms **2 partitions, replication factor 1, retention 30 minutes**.
 - [ ] Open Condense **Library** and inspect **Data Simulator** settings.
 - [x] **00:12 IST, November 28:** Deployed `FleetGuard Vehicle Simulator` (Fleet Tracking And Management, 1000 ms interval) to `fleetguard-labs_raw-events`; screenshot shows **Deployed Successfully** toast, green status and 1 running connector. **Kafka message delivery still pending verification.** Counts toward connector quota.
-- [ ] Verify real incoming Kafka messages by topic offsets and payload; document actual telemetry schema. **Blocked as of ~00:25 IST:** Both partitions showed first/last offset 0 in Kafka dashboard despite active simulator logs. Uploaded full log sample contained 1,425 `Telemetry generated` events for 5 trucks but no `Kafka`, `sent`, `published`, `error`, or `failed` lines. These logs establish generation only, not Kafka delivery. Next isolate Kafka publish/consume with a clearly labeled manual diagnostic message, then inspect connector configuration.
+- [x] Verify real incoming Kafka messages by topic offsets and payload. **Resolved at ~00:56 IST after mentor call**: incorrect Kafka password in simulator's environment variables; actual vehicle records are now stored and readable in `fleetguard-labs_raw-events`. Observed fields include `event_type`, `asset_id`, `timestamp`, `speed_kmh`, `gps.latitude`, `gps.longitude`, heading and engine/vehicle metrics. **No accelerometer/vibration signal observed**; do not claim this data alone diagnoses potholes.
 - [ ] Implement real Condense transform, processed topic, and end-to-end UI integration.
+- [ ] Next: create output Kafka topic `fleetguard-labs_road-signals` (2 partitions; short retention suitable for sandbox), then build a Condense transform that filters manual diagnostics, validates fleet telemetry and outputs traceable GPS/vehicle observations. Add a separate explicitly synthetic/credible roughness source before claiming pothole detection.
 
 ## Recommended implementation order — during build window only
 1. **Prove data flow:** actual simulator -> assigned Kafka topic; inspect received messages, not only connector status.
