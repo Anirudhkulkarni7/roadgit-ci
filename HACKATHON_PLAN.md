@@ -79,6 +79,13 @@ Vehicle Data Simulator (synthetic events)
 - **No premature implementation:** The build window still opens on **November 28 at 00:00 IST**. Use the kickoff premiere and permitted checks beforehand.
 - **Security:** Never paste Kafka passwords, SASL credentials, OTPs or session tokens in public channels, GitHub, AI prompts or screenshots shared for support.
 
+## November 27, ~10:16 PM — Kafka monitoring screen verified
+- Organizer-provided Kafka **Hackathon** cluster is accessible in Kafka Management dashboard (user screenshot).
+- **Assigned Kafka resource prefix:** `fleetguard-labs_` (literal trailing underscore), for **topics and consumer groups**. Do not use earlier placeholder dot/hyphen variants.
+- Connection settings visible: **SASL_PLAINTEXT** security protocol, **SCRAM-SHA-512** SASL mechanism. Client integration must match actual settings; do not commit or disclose credentials.
+- Current dashboard broker overview showed **2 brokers, 0 topics/partitions**. Broker metadata looked healthy; this is not yet proof that our producer/consumer or ACL operations work.
+- **Next:** Click **Topics** to inspect existing resources read-only. Do **not** create topics, deploy connectors or write project-specific backend/pipeline before midnight.
+
 ## November 27 — official kickoff transcript reviewed (newest organizer guidance)
 - **Official video:** https://youtu.be/M5ynXLo_T4s . Participant supplied the complete ~8:23 kickoff transcript; actual statements below were reviewed.
 - **Build period:** November 28 **00:00 IST** to November 30 **00:00 IST**, equivalent to submission deadline **November 29, 23:59 IST** under the written rules. **Do not write project backend/Condense pipeline before midnight.**
