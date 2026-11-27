@@ -144,7 +144,7 @@ Vehicle Data Simulator (synthetic events)
 ## November 28 — actual build milestones
 - [x] **00:02 IST:** Created first team-prefixed Kafka topic `fleetguard-labs_raw-events` through Kafka Dashboard; screenshot confirms **2 partitions, replication factor 1, retention 30 minutes**.
 - [ ] Open Condense **Library** and inspect **Data Simulator** settings.
-- [ ] Deploy correctly configured data simulator to raw topic (count toward connector quota).
+- [x] **00:12 IST, November 28:** Deployed `FleetGuard Vehicle Simulator` (Fleet Tracking And Management, 1000 ms interval) to `fleetguard-labs_raw-events`; screenshot shows **Deployed Successfully** toast, green status and 1 running connector. **Kafka message delivery still pending verification.** Counts toward connector quota.
 - [ ] Verify real incoming Kafka messages by topic offsets and payload; document actual telemetry schema.
 - [ ] Implement real Condense transform, processed topic, and end-to-end UI integration.
 
