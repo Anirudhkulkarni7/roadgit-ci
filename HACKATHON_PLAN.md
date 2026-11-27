@@ -67,6 +67,13 @@ Vehicle Data Simulator (synthetic events)
 - At/after 9:30 PM IST verify that the correct **FleetGuard Labs** workspace appears. If it does not, allow for rollout delay and ask organizers in the private team thread or #condense-help without sharing credentials.
 - **Kickoff video also premieres at 9:30 PM IST.** Continue to respect midnight (November 28, 00:00 IST) as the code-build start.
 
+## November 27, 9 PM IST — official Discord updates
+- **Abhishek at 9:01 PM:** Kafka Dashboard credentials are being rolled out in **private team threads** (not necessarily by email). For FleetGuard Labs, check **#team-discussions -> FleetGuard Labs**. No Kafka credentials received/confirmed yet as of the participant's report.
+- **Kafka dashboard URL:** https://kafka-sandbox.condense.io/ . Don't self-provision a cluster; use provided credentials and assigned prefix after delivery.
+- **Abhishek at 9:06 PM:** The official **submission link will be sent on Sunday, November 29**. Submission must be through the official form; watch #announcements and the kickoff video for details.
+- **No premature implementation:** The build window still opens on **November 28 at 00:00 IST**. Use the kickoff premiere and permitted checks beforehand.
+- **Security:** Never paste Kafka passwords, SASL credentials, OTPs or session tokens in public channels, GitHub, AI prompts or screenshots shared for support.
+
 ## Official kickoff video — November 27, 2026
 - **New organizer announcement:** The **kickoff video premieres at 9:30 PM IST** on YouTube: https://youtu.be/M5ynXLo_T4s .
 - **Official build window starts at midnight:** **Saturday, November 28 at 00:00 IST**, not at the kickoff premiere.
