@@ -26,11 +26,11 @@
 - [x] Organizer's Condense Getting Started video reviewed.
 
 ### Pending / blocked
-- [ ] Receive organizer-provided Condense invitation and Kafka dashboard credentials; **do not self-register**.
-- [ ] Enter assigned workspace and complete organizer-authorized environment check / sample pipeline.
+- [x] Received organizer-provided Condense Console invitation on November 27; activation pending user completion. Kafka dashboard credentials not yet confirmed; **do not self-register or create a workspace**.
+- [ ] Wait for organizer-enabled workspace (not visible immediately after accepting the invitation); then complete authorized environment check and sample pipeline.
 - [ ] Inspect actual simulator telemetry JSON and available fields. **Road vibration / acceleration availability is not confirmed.**
 - [ ] Confirm exact team Kafka prefix, ACL, connection parameters, sample templates and permitted resources.
-- [ ] Build project-specific backend and streaming pipeline **only after the official build window opens**.
+- [ ] Build project-specific backend and streaming pipeline **only after the official build window opens**. Keep main event detection and verification processing **inside Condense**, with a thin external Node.js application layer.
 - [ ] Integrate live telemetry-driven evidence, repair workflow and verification results into React.
 - [ ] Test genuine end-to-end behavior with real Kafka messages and actual Condense processing.
 - [ ] Prepare final demo video, architecture diagram, README, declarations, public repository and official submission.
@@ -60,6 +60,35 @@ Vehicle Data Simulator (synthetic events)
 - Prefer **four roads with one convincing end-to-end scenario** over adding many decorative roads.
 - Detect *possible* surface irregularities rather than claiming a single vibration event proves a pothole. Handle missing sensors, unreliable GPS, speed variation, repeated observations and insufficient evidence honestly.
 
+## November 27 organizer clarifications (newer instructions take precedence)
+- Team posts that already have private threads may be closed by moderators. Use the **FleetGuard Labs** private thread in **#team-discussions** for team communication; closure is normal.
+- Invitations are being sent in batches. Once received, **accept and activate the Condense account**, but **do not create a workspace**. Workspaces are enabled separately later. Expect no workspace immediately after signup.
+- Organizer confirmed a separate read-only service **can consume** an assigned Kafka topic using the management credentials. Explicitly mention external consumption in the final demo.
+- Organizer clarified that deployed custom apps generally run as **long-lived Kubernetes container processes**, so in-memory window state is possible while the process lives. Restart/redeploy can reset state, so in-memory state is not durable persistence.
+- **Every deployed custom input, transform or output app counts toward the maximum 10-connector limit.** Budget all deployed connectors, including simulators/prebuilt connectors, and verify the platform's actual count.
+- Organizer emphasizes that **most backend processing should run in Condense**. Place real-time validation, detection and before/after verification in Condense; restrict external Node.js to thin app-facing APIs, delivery of processed results and limited workflow state.
+- **Kickoff:** Friday November 27 **9:30 PM IST** reported on the Configure 2026 Unstop event listing; check live Discord for the official joining link and any schedule changes. **Build:** November 28 00:00 IST to November 29 23:59 IST.
+
+## Execution schedule (48 hours, planned; shift if workspace access is delayed)
+
+| IST window | Mission | Proof of completion |
+|---|---|---|
+| **Nov 27, before 21:30** | Activate invite, check organization; inspect samples if authorized; kickoff preparations | Signed-in account, verified access status, no premature project backend/pipeline code |
+| **Nov 27, 21:30–23:59** | Attend kickoff, record confirmed rules/link details, choose telemetry-compatible MVP | Known actual message schema and team prefix, or written blocker |
+| **Nov 28, 00:00–03:00** | Build only the authorized raw event simulator -> Kafka connection | New records and advancing offsets in team raw topic |
+| **Nov 28, 03:00–08:00** | Build Condense custom transform: parse/schema validation, keyed evidence, publish processed output | Actual transform logs + processed Kafka messages |
+| **Nov 28, 08:00–12:00** | Rest break, verify recovery/restart behavior, stabilize running pipeline | Repeatable end-to-end Kafka -> Condense -> Kafka test |
+| **Nov 28, 12:00–18:00** | Thin Node.js consumer/API + React road health integration | React updates from real processed data |
+| **Nov 28, 18:00–Nov 29, 00:00** | Repair PR event/state workflow and road-specific navigation; simplify if blocked | One credible repair flow for selected road |
+| **Nov 29, 00:00–07:00** | Condense-side before/after verification, insufficient-evidence handling, CI UI integration | Demonstrated road verification output from actual event processing |
+| **Nov 29, 07:00–12:00** | Rest, retest, handle failures/reconnections, document known limitations | Full repeatable demo scenario and green lint/build |
+| **Nov 29, 12:00–17:00** | README, architecture diagram, AI/reuse disclosure, licensing, secret audit | Public-ready repo/documentation and full commit SHA |
+| **Nov 29, 17:00–21:00** | Capture demo with Clipchamp, real Condense evidence, AI narration if used | Accessible <=5-minute video link |
+| **Nov 29, 21:00–22:30** | Final checks + submit official Google Form | Form receipt; links accessible in incognito |
+| **Nov 29, 22:30–23:59** | Emergency buffer only | Deadline protection |
+
+**Non-negotiable fallback:** If the telemetry lacks road-roughness fields, use a clearly labeled synthetic/licensed data source or approved enrichments; never claim an unavailable signal. If backend integration slips, retain a live Condense processing demo with as much valid app integration as available; never fabricate. Pace breaks/rest to preserve accuracy during the 48-hour event.
+
 ## Recommended implementation order — during build window only
 1. **Prove data flow:** actual simulator -> assigned Kafka topic; inspect received messages, not only connector status.
 2. **Prove Condense processing:** transform real incoming events into an observable processed output topic; verify in Kafka and Condense logs.
@@ -85,7 +114,7 @@ Vehicle Data Simulator (synthetic events)
 **Limits from official rules:** maximum **10 deployed connectors** per team. Inactive uncommitted application drafts can be automatically deleted after **3 hours**; commit to Git regularly. Shared Kafka is temporary and has no availability guarantee.
 
 ## Rules and milestones
-- **November 27, 2026:** official kickoff and permitted prebuild environment checks; watch Discord/email for access.
+- **November 27, 2026:** kickoff listed for **9:30 PM IST** on Unstop (confirm with Discord for joining details or changes). Accept invitation; organizers say assigned workspaces may be enabled later. Permitted prebuild environment checks only.
 - **November 28, 2026, 00:00 IST:** project-specific backend and streaming pipeline work may begin.
 - **November 29, 2026, 23:59 IST:** official submission deadline. Submit early.
 - Prebuilt **frontend** is permitted if disclosed; prebuilt project-specific **backend/pipeline** is not.
