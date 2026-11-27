@@ -26,10 +26,10 @@
 - [x] Organizer's Condense Getting Started video reviewed.
 
 ### Pending / blocked
-- [x] Received organizer-provided Condense Console invitation on November 27; activation pending user completion. Kafka dashboard credentials not yet confirmed; **do not self-register or create a workspace**.
+- [x] Received Condense Console invitation, activated the account, selected Configure, and accessed the assigned workspace (November 27). Kafka dashboard login details were subsequently received in the **private FleetGuard Labs thread**. **Do not self-register or create a workspace**.
 - [x] Organizer-assigned **FleetGuard Labs** workspace is now visible in Condense Sandbox/Pipelines (November 27, ~9:18 PM IST); user has opened it successfully. No connectors deployed yet. Sample pipeline check still pending Kafka credentials/authorized setup.
 - [ ] Inspect actual simulator telemetry JSON and available fields. **Road vibration / acceleration availability is not confirmed.**
-- [ ] Confirm exact team Kafka prefix, ACL, connection parameters, sample templates and permitted resources. As of November 27 ~9:18 PM IST no Kafka credentials received in private team thread.
+- [ ] Verify Kafka dashboard sign-in and inspect the **assigned team resource prefix, ACL, connection parameters, sample templates and permitted resources**. Login details have arrived but have **not yet been tested**. Do not record or paste secrets in GitHub or AI chats.
 - [ ] Build project-specific backend and streaming pipeline **only after the official build window opens**. Keep main event detection and verification processing **inside Condense**, with a thin external Node.js application layer.
 - [ ] Integrate live telemetry-driven evidence, repair workflow and verification results into React.
 - [ ] Test genuine end-to-end behavior with real Kafka messages and actual Condense processing.
@@ -78,6 +78,24 @@ Vehicle Data Simulator (synthetic events)
 - **Abhishek at 9:06 PM:** The official **submission link will be sent on Sunday, November 29**. Submission must be through the official form; watch #announcements and the kickoff video for details.
 - **No premature implementation:** The build window still opens on **November 28 at 00:00 IST**. Use the kickoff premiere and permitted checks beforehand.
 - **Security:** Never paste Kafka passwords, SASL credentials, OTPs or session tokens in public channels, GitHub, AI prompts or screenshots shared for support.
+
+## November 27 — official kickoff transcript reviewed (newest organizer guidance)
+- **Official video:** https://youtu.be/M5ynXLo_T4s . Participant supplied the complete ~8:23 kickoff transcript; actual statements below were reviewed.
+- **Build period:** November 28 **00:00 IST** to November 30 **00:00 IST**, equivalent to submission deadline **November 29, 23:59 IST** under the written rules. **Do not write project backend/Condense pipeline before midnight.**
+- **Access:** Condense invite is accepted; assigned FleetGuard Labs workspace visible. Kafka dashboard credentials **now received** in the private team thread; Kafka login, team prefix and actual telemetry still **need verification**.
+- **If credentials unavailable for any other team by 11:30 PM:** organizer said notify them; our team has received details and need not chase.
+- **Prebuilt frontend, UI templates, libraries, SDKs, connectors, and AI assistance** are permitted where applicable, with proper disclosures. **Project backend and pipeline must be built during the window**, genuine processing must run on Condense, and GitHub/GitLab repo must be publicly accessible at submission with authentic commit history.
+- **Submission form:** Organizer will share it; Sunday November 29 per follow-up Discord. The **required pitch video** should introduce the problem and solution, explain actual backend/ingestion/transformation/output and Condense deployment, show the frontend, and make a convincing case for the project's value. Follow written <=5-minute limit plus full additional rulebook artifacts.
+- **NEW operational limit from kickoff:** **At most FIVE active application drafts**. After an application is published/deployed and its unused draft is no longer needed, **delete the draft** to release resources; preserve source in Git. Distinct from the **TEN deployed connectors** limit in the rulebook.
+- **Support:** Use the private thread or official hackathon help channels and tag mentors; avoid pasting secrets.
+- **Credentials handling:** Sensitive Kafka details must only remain in authorized private storage; because credentials were pasted into an AI chat, request a replacement/rotation privately from the organizer and keep the new secret out of chat, screenshots and Git history.
+
+### Updated pre-midnight checkpoint
+1. Eat/rest; do not rush work before the official window.
+2. Read/confirm kickoff guidance, ensure local frontend repository is synced and clean; no backend or pipeline implementation yet.
+3. Access organizer-supplied Kafka dashboard using locally held credentials; confirm the team prefix **without disclosing passwords**. The account's authorization may need a credential rotation.
+4. Inspect (read-only) any available sample telemetry/schema and starter connector instructions.
+5. At **00:00 IST**, start with **one** reproducible synthetic event reaching the team-prefixed Kafka topic and then being processed through a deployed Condense transform. Prove actual offsets/output/logs before expanding features.
 
 ## Official kickoff video — November 27, 2026
 - **New organizer announcement:** The **kickoff video premieres at 9:30 PM IST** on YouTube: https://youtu.be/M5ynXLo_T4s .
