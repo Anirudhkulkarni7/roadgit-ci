@@ -7,9 +7,10 @@ import { CityMap } from './CityMap'
 import { RoadDetails } from './RoadDetails'
 import { RoadDirectory } from './RoadDirectory'
 import { LiveVehicleTelemetry } from '../telemetry/LiveVehicleTelemetry'
+import { CondenseRoadEvidence } from '../road-evidence/CondenseRoadEvidence'
 import './road-health.css'
 
-export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: (road: Road) => void }) {
+export function LiveRoadHealth({ active, onOpenRepairs }: { active: boolean; onOpenRepairs: (road: Road) => void }) {
   const [selected, select] = useState(roads[0])
 
   return (
@@ -19,7 +20,7 @@ export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: (road: Road) 
       </div>
       <LiveVehicleTelemetry />
       <div className="page-heading">
-        <div><h2>Demo road scenarios</h2><p>The map, road conditions and counts below are hand-authored examples.</p></div>
+        <div><h2>Demo road scenarios</h2><p>The map, road conditions and observation counts are hand-authored examples.</p></div>
         <span className="location"><MapPin size={15}/> Bengaluru, IN</span>
       </div>
       <NetworkSummary />
@@ -28,6 +29,7 @@ export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: (road: Road) 
         <RoadDetails road={selected} onOpenRepairs={() => onOpenRepairs(selected)} />
       </div>
       <RoadDirectory selected={selected} onSelect={select} />
+      {active && <CondenseRoadEvidence roadId={selected.id}/>}
     </div>
   )
 }

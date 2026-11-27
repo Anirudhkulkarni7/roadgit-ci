@@ -4,6 +4,7 @@ import { RunList } from './RunList'
 import { RunDetails } from './RunDetails'
 import { outcomes, runs } from './sampleRuns'
 import type { Outcome, SampleRun } from './sampleRuns'
+import { CondenseRoadEvidence } from '../road-evidence/CondenseRoadEvidence'
 import './ci-checks.css'
 
 const overviewOrder: Outcome[] = ['passed', 'failed', 'insufficient']
@@ -30,7 +31,9 @@ export function RoadCiChecks() {
 
   return <div className="ci-screen">
     <header className="ci-heading"><div><h1>Road CI Checks</h1>
-      <p>Inspect post-repair evidence and verification results by road segment.</p></div><SampleLabel/></header>
+      <p>Review synthetic sensor verification and illustrative road CI runs.</p></div></header>
+    <CondenseRoadEvidence title="Live Condense Verification" roadId="RD-012"/>
+    <header className="ci-heading"><h2>Demo verification runs</h2><SampleLabel/></header>
     <section className="ci-overview" aria-label="Verification outcome counts, static sample data">
       {overviewOrder.map(outcome => <OutcomeCard key={outcome} outcome={outcome}/>)}
     </section>

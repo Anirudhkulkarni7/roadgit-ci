@@ -12,7 +12,7 @@ export default function App() {
   return (
     <Workspace view={view} onNavigate={next => { if (next !== view) navigate({ view: next }) }}>
       <div hidden={view !== 'overview'}>
-        <LiveRoadHealth onOpenRepairs={road => navigate({ view: 'repairs', road })} />
+        <LiveRoadHealth active={view === 'overview'} onOpenRepairs={road => navigate({ view: 'repairs', road })} />
       </div>
       {view === 'repairs' && <RepairRequests initialRoad={road} />}
       {view === 'checks' && <RoadCiChecks />}

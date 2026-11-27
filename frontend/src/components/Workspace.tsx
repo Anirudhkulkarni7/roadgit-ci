@@ -40,7 +40,7 @@ export function Workspace({ view, onNavigate, children }: {
       <div className="workspace-main">
         <header className="topbar">
           <div className="breadcrumb"><PanelLeft size={15} /><span>Workspace</span><ChevronRight size={13}/><strong>{navigation[view].label}</strong></div>
-          <span className="preview-label"><FlaskConical size={13} /> {view === 'overview' ? 'Fleet simulator' : 'Demo scenarios'}</span>
+          <span className="preview-label"><FlaskConical size={13} /> {view === 'overview' ? 'Fleet simulator' : view === 'checks' ? 'Live + demo runs' : 'Demo scenarios'}</span>
         </header>
         <main>{children}</main>
       </div>
