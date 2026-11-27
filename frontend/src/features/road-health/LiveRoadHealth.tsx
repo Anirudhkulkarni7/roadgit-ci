@@ -6,6 +6,7 @@ import { NetworkSummary } from './NetworkSummary'
 import { CityMap } from './CityMap'
 import { RoadDetails } from './RoadDetails'
 import { RoadDirectory } from './RoadDirectory'
+import { LiveVehicleTelemetry } from '../telemetry/LiveVehicleTelemetry'
 import './road-health.css'
 
 export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: (road: Road) => void }) {
@@ -14,7 +15,11 @@ export function LiveRoadHealth({ onOpenRepairs }: { onOpenRepairs: (road: Road) 
   return (
     <div className="health-screen">
       <div className="page-heading">
-        <div><h1>Live Road Health</h1><p>Road conditions and surface observations across the city network.</p></div>
+        <div><h1>Live Road Health</h1></div>
+      </div>
+      <LiveVehicleTelemetry />
+      <div className="page-heading">
+        <div><h2>Demo road scenarios</h2><p>The map, road conditions and counts below are hand-authored examples.</p></div>
         <span className="location"><MapPin size={15}/> Bengaluru, IN</span>
       </div>
       <NetworkSummary />
