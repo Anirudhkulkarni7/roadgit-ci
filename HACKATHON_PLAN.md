@@ -141,6 +141,13 @@ Vehicle Data Simulator (synthetic events)
 
 **Non-negotiable fallback:** If the telemetry lacks road-roughness fields, use a clearly labeled synthetic/licensed data source or approved enrichments; never claim an unavailable signal. If backend integration slips, retain a live Condense processing demo with as much valid app integration as available; never fabricate. Pace breaks/rest to preserve accuracy during the 48-hour event.
 
+## November 28 — actual build milestones
+- [x] **00:02 IST:** Created first team-prefixed Kafka topic `fleetguard-labs_raw-events` through Kafka Dashboard; screenshot confirms **2 partitions, replication factor 1, retention 30 minutes**.
+- [ ] Open Condense **Library** and inspect **Data Simulator** settings.
+- [ ] Deploy correctly configured data simulator to raw topic (count toward connector quota).
+- [ ] Verify real incoming Kafka messages by topic offsets and payload; document actual telemetry schema.
+- [ ] Implement real Condense transform, processed topic, and end-to-end UI integration.
+
 ## Recommended implementation order — during build window only
 1. **Prove data flow:** actual simulator -> assigned Kafka topic; inspect received messages, not only connector status.
 2. **Prove Condense processing:** transform real incoming events into an observable processed output topic; verify in Kafka and Condense logs.
