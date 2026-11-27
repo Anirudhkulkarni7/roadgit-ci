@@ -60,6 +60,13 @@ Vehicle Data Simulator (synthetic events)
 - Prefer **four roads with one convincing end-to-end scenario** over adding many decorative roads.
 - Detect *possible* surface irregularities rather than claiming a single vibration event proves a pothole. Handle missing sensors, unreliable GPS, speed variation, repeated observations and insufficient evidence honestly.
 
+## November 27 evening workspace activation update (Discord organizers)
+- **Sachin, 7:14 PM IST:** Participants currently have view-only access; workspace assignment will happen **automatically at 9:30 PM IST**.
+- **Abhishek, 8:05 PM IST:** Confirmed that users on the Configure > Environments > Sandbox page should click **Open Sandbox**.
+- **Updated pre-kickoff action:** Open the *existing* Sandbox to inspect the permitted UI, but **do not create a workspace**, deploy project connectors, or begin project-specific backend/pipeline development early.
+- At/after 9:30 PM IST verify that the correct **FleetGuard Labs** workspace appears. If it does not, allow for rollout delay and ask organizers in the private team thread or #condense-help without sharing credentials.
+- **Kickoff video also premieres at 9:30 PM IST.** Continue to respect midnight (November 28, 00:00 IST) as the code-build start.
+
 ## Official kickoff video — November 27, 2026
 - **New organizer announcement:** The **kickoff video premieres at 9:30 PM IST** on YouTube: https://youtu.be/M5ynXLo_T4s .
 - **Official build window starts at midnight:** **Saturday, November 28 at 00:00 IST**, not at the kickoff premiere.
