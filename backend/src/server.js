@@ -3,7 +3,8 @@ const dotenv = require('dotenv');
 const { createApp } = require('./app');
 const { readConfig } = require('./config');
 const { ObservationStream } = require('./events/stream');
-const { createBridge, makeConsumer } = require('./kafka/consumer');
+const { createBridge, createAssessmentBridge, makeConsumer, ASSESSMENT_GROUP_ID } = require('./kafka/consumer');
+const { EvidenceStore } = require('./evidence/store');
 const { log } = require('./log');
 const { ObservationStore } = require('./observations/store');
 
@@ -21,7 +22,9 @@ function main() {
   const store = new ObservationStore();
   const stream = new ObservationStream();
   const bridge = createBridge(makeConsumer(config), store, stream);
-  const app = createApp({ origin: config.origin, store, stream, bridge });
+  const evidence = new EvidenceStore(path.join(__dirname, '../data/road-evidence.json'));
+  const assessmentBridge = createAssessmentBridge(makeConsumer(config, ASSESSMENT_GROUP_ID), evidence);
+  const app = createApp({ origin: config.origin, store, stream, bridge, evidence, assessmentBridge });
   const server = app.listen(config.port);
   let stopping = false;
 
@@ -31,9 +34,8 @@ function main() {
     log('shutting_down', { reason });
     const httpClosed = new Promise((resolve) => server.close(resolve));
     stream.close();
-    try {
-      await Promise.all([httpClosed, bridge.stop()]);
-    } catch {
+    const results = await Promise.allSettled([httpClosed, bridge.stop(), assessmentBridge.stop()]);
+    if (results.some(result => result.status === 'rejected')) {
       log('shutdown_failed');
       process.exitCode = 1;
     }
@@ -41,6 +43,7 @@ function main() {
 
   server.once('listening', () => {
     log('http_listening', { port: config.port });
+    assessmentBridge.start().catch(() => log('assessment_worker_failed'));
     bridge.start().catch(() => {
       process.exitCode = 1;
       return shutdown('consumer_worker_failed');
