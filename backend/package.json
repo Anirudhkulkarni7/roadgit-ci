@@ -6,7 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "sensor:before": "node scripts/publishSurfaceReadings.js before",
+    "sensor:after": "node scripts/publishSurfaceReadings.js after"
   },
   "engines": {
     "node": ">=22"
