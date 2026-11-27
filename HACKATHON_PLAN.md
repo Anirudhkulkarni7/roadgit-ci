@@ -29,7 +29,7 @@
 - [x] Received Condense Console invitation, activated the account, selected Configure, and accessed the assigned workspace (November 27). Kafka dashboard login details were subsequently received in the **private FleetGuard Labs thread**. **Do not self-register or create a workspace**.
 - [x] Organizer-assigned **FleetGuard Labs** workspace is now visible in Condense Sandbox/Pipelines (November 27, ~9:18 PM IST); user has opened it successfully. No connectors deployed yet. Sample pipeline check still pending Kafka credentials/authorized setup.
 - [ ] Inspect actual simulator telemetry JSON and available fields. **Road vibration / acceleration availability is not confirmed.**
-- [ ] Verify Kafka dashboard sign-in and inspect the **assigned team resource prefix, ACL, connection parameters, sample templates and permitted resources**. Login details have arrived but have **not yet been tested**. Do not record or paste secrets in GitHub or AI chats.
+- [x] Successfully signed into the organizer-supplied Kafka Management Dashboard on November 27 (~10:14 PM IST); **Hackathon** cluster card is visible. **Connection to broker, team prefix, ACL, topic permissions, and actual messages have not yet been verified.** Do not record or paste secrets in GitHub or AI chats.
 - [ ] Build project-specific backend and streaming pipeline **only after the official build window opens**. Keep main event detection and verification processing **inside Condense**, with a thin external Node.js application layer.
 - [ ] Integrate live telemetry-driven evidence, repair workflow and verification results into React.
 - [ ] Test genuine end-to-end behavior with real Kafka messages and actual Condense processing.
