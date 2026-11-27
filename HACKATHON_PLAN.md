@@ -142,6 +142,12 @@ Vehicle Data Simulator (synthetic events)
 **Non-negotiable fallback:** If the telemetry lacks road-roughness fields, use a clearly labeled synthetic/licensed data source or approved enrichments; never claim an unavailable signal. If backend integration slips, retain a live Condense processing demo with as much valid app integration as available; never fabricate. Pace breaks/rest to preserve accuracy during the 48-hour event.
 
 ## November 28 — actual build milestones
+### 00:31 IST: Kafka dashboard manual diagnostic publish/consume verified
+- [x] Published one **diagnostic-only** record to `fleetguard-labs_raw-events`, partition 0, key `fleetguard-test-001`.
+- [x] Fetched the same record from partition 0, offset 0, confirming dashboard publish and read work.
+- [ ] **Simulator→Kafka remains unverified**: simulator generates 5-truck telemetry in logs, but no vehicle records observed in Kafka. Next inspect the deployed simulator's non-secret environment/configuration settings and Kafka producer behavior. Do not add a duplicate connector until root cause is isolated.
+
+
 - [x] **00:02 IST:** Created first team-prefixed Kafka topic `fleetguard-labs_raw-events` through Kafka Dashboard; screenshot confirms **2 partitions, replication factor 1, retention 30 minutes**.
 - [ ] Open Condense **Library** and inspect **Data Simulator** settings.
 - [x] **00:12 IST, November 28:** Deployed `FleetGuard Vehicle Simulator` (Fleet Tracking And Management, 1000 ms interval) to `fleetguard-labs_raw-events`; screenshot shows **Deployed Successfully** toast, green status and 1 running connector. **Kafka message delivery still pending verification.** Counts toward connector quota.
