@@ -145,7 +145,7 @@ Vehicle Data Simulator (synthetic events)
 - [x] **00:02 IST:** Created first team-prefixed Kafka topic `fleetguard-labs_raw-events` through Kafka Dashboard; screenshot confirms **2 partitions, replication factor 1, retention 30 minutes**.
 - [ ] Open Condense **Library** and inspect **Data Simulator** settings.
 - [x] **00:12 IST, November 28:** Deployed `FleetGuard Vehicle Simulator` (Fleet Tracking And Management, 1000 ms interval) to `fleetguard-labs_raw-events`; screenshot shows **Deployed Successfully** toast, green status and 1 running connector. **Kafka message delivery still pending verification.** Counts toward connector quota.
-- [ ] Verify real incoming Kafka messages by topic offsets and payload; document actual telemetry schema.
+- [ ] Verify real incoming Kafka messages by topic offsets and payload; document actual telemetry schema. **Blocked as of ~00:25 IST:** Both partitions showed first/last offset 0 in Kafka dashboard despite active simulator logs. Uploaded full log sample contained 1,425 `Telemetry generated` events for 5 trucks but no `Kafka`, `sent`, `published`, `error`, or `failed` lines. These logs establish generation only, not Kafka delivery. Next isolate Kafka publish/consume with a clearly labeled manual diagnostic message, then inspect connector configuration.
 - [ ] Implement real Condense transform, processed topic, and end-to-end UI integration.
 
 ## Recommended implementation order — during build window only
