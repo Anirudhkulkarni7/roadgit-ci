@@ -60,6 +60,14 @@ Vehicle Data Simulator (synthetic events)
 - Prefer **four roads with one convincing end-to-end scenario** over adding many decorative roads.
 - Detect *possible* surface irregularities rather than claiming a single vibration event proves a pothole. Handle missing sensors, unreliable GPS, speed variation, repeated observations and insufficient evidence honestly.
 
+## Official kickoff video — November 27, 2026
+- **New organizer announcement:** The **kickoff video premieres at 9:30 PM IST** on YouTube: https://youtu.be/M5ynXLo_T4s .
+- **Official build window starts at midnight:** **Saturday, November 28 at 00:00 IST**, not at the kickoff premiere.
+- Organizers explicitly say the video contains **submission details and technical coverage**; these must be reviewed before locking the implementation and submission plan.
+- **Video review status:** Not yet reviewed. Do **not** assume additional submission instructions until the premiere video is accessible and its actual content is inspected.
+- **Kickoff viewing checklist:** capture exact submission form/link instructions; repository, pipeline and video requirements; last-minute judging/rules/deadline changes; environment activation and topic-prefix details; available simulator/connector templates; deployment limits; support/help procedures.
+- **Next action after premiere:** Update this plan and implementation decisions based on confirmed statements from the video; verify discrepancies with pinned official Discord announcements.
+
 ## November 27 organizer clarifications (newer instructions take precedence)
 - Team posts that already have private threads may be closed by moderators. Use the **FleetGuard Labs** private thread in **#team-discussions** for team communication; closure is normal.
 - Invitations are being sent in batches. Once received, **accept and activate the Condense account**, but **do not create a workspace**. Workspaces are enabled separately later. Expect no workspace immediately after signup.
