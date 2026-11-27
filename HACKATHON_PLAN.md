@@ -27,9 +27,9 @@
 
 ### Pending / blocked
 - [x] Received organizer-provided Condense Console invitation on November 27; activation pending user completion. Kafka dashboard credentials not yet confirmed; **do not self-register or create a workspace**.
-- [ ] Wait for organizer-enabled workspace (not visible immediately after accepting the invitation); then complete authorized environment check and sample pipeline.
+- [x] Organizer-assigned **FleetGuard Labs** workspace is now visible in Condense Sandbox/Pipelines (November 27, ~9:18 PM IST); user has opened it successfully. No connectors deployed yet. Sample pipeline check still pending Kafka credentials/authorized setup.
 - [ ] Inspect actual simulator telemetry JSON and available fields. **Road vibration / acceleration availability is not confirmed.**
-- [ ] Confirm exact team Kafka prefix, ACL, connection parameters, sample templates and permitted resources.
+- [ ] Confirm exact team Kafka prefix, ACL, connection parameters, sample templates and permitted resources. As of November 27 ~9:18 PM IST no Kafka credentials received in private team thread.
 - [ ] Build project-specific backend and streaming pipeline **only after the official build window opens**. Keep main event detection and verification processing **inside Condense**, with a thin external Node.js application layer.
 - [ ] Integrate live telemetry-driven evidence, repair workflow and verification results into React.
 - [ ] Test genuine end-to-end behavior with real Kafka messages and actual Condense processing.
@@ -66,6 +66,11 @@ Vehicle Data Simulator (synthetic events)
 - **Updated pre-kickoff action:** Open the *existing* Sandbox to inspect the permitted UI, but **do not create a workspace**, deploy project connectors, or begin project-specific backend/pipeline development early.
 - At/after 9:30 PM IST verify that the correct **FleetGuard Labs** workspace appears. If it does not, allow for rollout delay and ask organizers in the private team thread or #condense-help without sharing credentials.
 - **Kickoff video also premieres at 9:30 PM IST.** Continue to respect midnight (November 28, 00:00 IST) as the code-build start.
+
+## November 27, ~9:18 PM — workspace confirmed
+- Screenshot shows **FleetGuard Labs** in Condense application header at `app.condense.io/pipelines`, with an empty pipeline canvas and Vapor panel. The user opened Sandbox successfully; the assigned workspace is **visible**.
+- Screenshot of Discord `#team-discussions > FleetGuard Labs` still shows **no Kafka credential message**. Organizer's rollout is ongoing.
+- Do not create topics/connectors or project-specific code before build window; wait for assigned team prefix and Kafka access. If still missing after kickoff starts, polite follow-up in the **existing private team thread**, without sharing secrets.
 
 ## November 27, 9 PM IST — official Discord updates
 - **Abhishek at 9:01 PM:** Kafka Dashboard credentials are being rolled out in **private team threads** (not necessarily by email). For FleetGuard Labs, check **#team-discussions -> FleetGuard Labs**. No Kafka credentials received/confirmed yet as of the participant's report.
