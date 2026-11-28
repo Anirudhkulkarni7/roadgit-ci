@@ -244,4 +244,50 @@
 .pr-ci-result .pr-ci-metrics div:nth-child(2) .mean-track i { background: var(--accent); }
 .ci-screen .pr-actions { padding: 0; }
 @media(max-width:1050px) { .pr-columns { grid-template-columns: minmax(0, 1fr); } }
+/* Give the evidence inspector the full available width. */
+.pr-detail-body .pr-actions > .pr-ci-result { width: 100%; }
+.pr-screen .pr-hero { background: linear-gradient(105deg,#101c20,#14242a 70%,#112128); }
+.pr-details { background: linear-gradient(145deg,#142126,var(--panel) 48%); }
+.pr-screen .pr-row[aria-pressed=true] { background: linear-gradient(90deg,#163238,#142128); }
+.pr-ci-result { background: linear-gradient(120deg,#1b2030,var(--panel) 65%); }
+.pr-ci-result .pr-ci-metrics div { background: #10191e; }
+.pr-ci-status[data-status=passed] { color: var(--lime); }
+
+/* Native modal: only displayed for a newly observed completed run. */
+.verification-dialog {
+  --verdict-tone: var(--amber); position: fixed; inset: 0; margin: auto;
+  width: min(500px,calc(100% - 28px)); max-height: calc(100dvh - 28px);
+  overflow: auto; padding: 20px; color: var(--ink); background: #0c1419;
+  border: 1px solid color-mix(in srgb,var(--verdict-tone) 45%,var(--line));
+  border-radius: 18px; box-shadow: 0 20px 80px #000c, 0 0 40px color-mix(in srgb,var(--verdict-tone) 10%,transparent);
+}
+.verification-dialog[data-verdict=passed] { --verdict-tone: var(--lime); }
+.verification-dialog[data-verdict=failed] { --verdict-tone: var(--coral); }
+.verification-dialog::backdrop { background: #030709d9; backdrop-filter: blur(5px); }
+.verification-dialog[open] { animation: verdict-enter .3s cubic-bezier(.2,.8,.2,1) both; }
+.verification-dialog > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.verification-dialog > header span { display: flex; align-items: center; gap: 6px; color: var(--muted); font: 12px var(--mono); }
+.verification-dialog > header button { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+.verification-dialog > header button:hover { background: #233138; }
+.verdict-stage { display: grid; justify-items: center; gap: 9px; padding: 26px 0 20px; text-align: center; }
+.verdict-emblem { position: relative; display: grid; place-items: center; width: 78px; height: 78px; color: var(--verdict-tone); border: 1px solid currentColor; border-radius: 50%; background: color-mix(in srgb,var(--verdict-tone) 9%,transparent); }
+.verification-dialog[data-verdict=passed] .verdict-emblem::before,
+.verification-dialog[data-verdict=passed] .verdict-emblem::after { content: ''; position: absolute; inset: 0; border: 1px solid currentColor; border-radius: 50%; pointer-events: none; animation: verdict-ring .8s ease-out both; }
+.verification-dialog[data-verdict=passed] .verdict-emblem::after { animation-delay: .15s; }
+.verdict-stage h2 { font: 600 32px/1.1 var(--display); color: var(--verdict-tone); }
+.verdict-stage p, .verdict-disclosure { font-size: 12px; color: var(--muted); }
+.verdict-comparison { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.verdict-comparison div { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: #111e24; }
+.verdict-comparison dt { font-size: 11px; color: var(--muted); }
+.verdict-comparison dd { font: 600 clamp(18px,3vw,27px)/1.4 var(--display); overflow-wrap: anywhere; }
+.verdict-comparison dd small { font: 10px var(--mono); color: var(--muted); }
+.verdict-run { margin-top: 14px; color: var(--muted); font: 11px/1.5 var(--mono); overflow-wrap: anywhere; }
+.verdict-disclosure { margin: 9px 0 14px; }
+.verdict-proof { border-top: 1px solid var(--line); padding-top: 12px; font-size: 12px; overflow-wrap: anywhere; }
+.verdict-proof summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--accent); }
+.verdict-proof p { color: var(--muted); margin-top: 8px; }
+@keyframes verdict-enter { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes verdict-ring { from { opacity: .75; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+@media(max-width:430px) { .verification-dialog { padding: 14px; } .verdict-comparison { grid-template-columns: 1fr; } .verdict-stage { padding-block: 18px; } }
+@media(prefers-reduced-motion:reduce) { .verification-dialog[open], .verification-dialog .verdict-emblem::before, .verification-dialog .verdict-emblem::after { animation: none; } }
 
