@@ -5,6 +5,8 @@ import { RunDetails } from './RunDetails'
 import { outcomes, runs } from './sampleRuns'
 import type { Outcome, SampleRun } from './sampleRuns'
 import { CondenseRoadEvidence } from '../road-evidence/CondenseRoadEvidence'
+import { PrVerification } from '../repair-requests/PrVerification'
+import '../repair-requests/repair-requests.css'
 import './ci-checks.css'
 
 const overviewOrder: Outcome[] = ['passed', 'failed', 'insufficient']
@@ -17,7 +19,7 @@ function OutcomeCard({ outcome }: { outcome: Outcome }) {
   </div>
 }
 
-export function RoadCiChecks({ roadId = 'RD-012' }: { roadId?: string }) {
+export function RoadCiChecks({ roadId = 'RD-012', repairId }: { roadId?: string; repairId?: number }) {
   const [selected, setSelected] = useState(runs[0])
   const [samples, setSamples] = useState(false)
   const inspector = useRef<HTMLElement>(null)
@@ -32,12 +34,20 @@ export function RoadCiChecks({ roadId = 'RD-012' }: { roadId?: string }) {
 
   return <div className="ci-screen">
     <header className="ci-heading"><div><div className="kicker">Surface verification</div><h1 className="page-title">Road CI Checks</h1>
-      <p>Condense processes synthetic sensor runs independently of demo repair PRs.</p></div></header>
+      <p>Inspect actual PR-linked synthetic verification or independent evidence from Condense.</p></div></header>
+    {repairId !== undefined ? <>
+      <div className="pr-actions">
+        <a className="pr-secondary" href={'#repairs/' + repairId}>Back to repair PR #{repairId}</a>
+        <a className="pr-secondary" href="#checks/RD-012">Independent road evidence</a>
+      </div>
+      <PrVerification key={repairId} id={repairId}/>
+    </> : <>
+    <div className="pr-actions"><a className="pr-secondary" href="#repairs/RD-012">Open saved repair PRs for linked checks</a></div>
     <div className="view-switch" role="group" aria-label="Verification source">
-      <button aria-pressed={!samples} onClick={() => setSamples(false)}>Condense evidence</button>
+      <button aria-pressed={!samples} onClick={() => setSamples(false)}>Independent Condense evidence</button>
       <button aria-pressed={samples} onClick={() => setSamples(true)}>Illustrative runs</button>
     </div>
-    {!samples ? <CondenseRoadEvidence title="Live Condense Verification" roadId={roadId} showCriteria/> : <>
+    {!samples ? <CondenseRoadEvidence title="Independent Condense Verification" roadId={roadId} showCriteria/> : <>
     <header className="ci-heading"><h2>Demo verification runs</h2><SampleLabel/></header>
     <section className="ci-overview" aria-label="Verification outcome counts, static sample data">
       {overviewOrder.map(outcome => <OutcomeCard key={outcome} outcome={outcome}/>)}
@@ -49,5 +59,6 @@ export function RoadCiChecks({ roadId = 'RD-012' }: { roadId?: string }) {
         <RunDetails key={selected.id} run={selected}/>
       </section>
     </div></>}
+    </>}
   </div>
 }
