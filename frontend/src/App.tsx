@@ -32,7 +32,7 @@ export default function App() {
         onCreate={() => navigate('repairs', (selection || 'RD-012') + '/new')} onDismiss={() => navigate('repairs', selection)}
         requestId={selection && /^\d+$/.test(selection) ? Number(selection) : undefined}
         onSelectSaved={id => navigate('repairs', id)} onOpenChecks={id => navigate('checks', id)}/>}
-      {view === 'checks' && <RoadCiChecks roadId={road?.id}/>}
+      {view === 'checks' && <RoadCiChecks roadId={road?.id} repairId={selection && /^\d+$/.test(selection) ? Number(selection) : undefined}/>}
     </Workspace>
   )
 }
