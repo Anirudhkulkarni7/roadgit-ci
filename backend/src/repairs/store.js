@@ -1,5 +1,6 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+const { randomUUID } = require('node:crypto');
 const { writeJson } = require('../storage/write-json');
 
 const roads = new Set(['RD-012', 'RD-008', 'RD-021', 'RD-035']);
@@ -34,13 +35,27 @@ function proposal(input) {
   return { ...draft, roadId: input.roadId, start: input.start, end: input.end };
 }
 
+const profiles = new Set(['improved', 'unimproved', 'low_baseline']);
+const publicationStates = new Set(['queued', 'published', 'publish_failed']);
+
+function validRun(item) {
+  const run = item.verificationRun;
+  return run === undefined || (
+    item.roadId === 'RD-012' && item.status === 'Completed' &&
+    run && typeof run.runId === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(run.runId) &&
+    run.repairPrId === item.id && run.roadId === item.roadId &&
+    run.startedAt === item.updatedAt && profiles.has(run.profile) &&
+    publicationStates.has(run.publication)
+  );
+}
+
 function validStored(item) {
   if (!Number.isSafeInteger(item?.id) || item.id < 1 || !Array.isArray(item.history)) return false;
   proposal(Object.fromEntries(fields.map(key => [key, item[key]])));
   return stages.includes(item.status) && item.history.length === stages.indexOf(item.status) + 1 &&
     item.history.every((entry, i) => entry.status === stages[i] && typeof entry.at === 'string' &&
       Number.isFinite(Date.parse(entry.at))) &&
-    item.createdAt === item.history[0].at && item.updatedAt === item.history.at(-1).at;
+    item.createdAt === item.history[0].at && item.updatedAt === item.history.at(-1).at && validRun(item);
 }
 
 function ensureAvailable(items, draft) {
@@ -91,7 +106,7 @@ class RepairStore {
     });
   }
 
-  transition(id, status) {
+  transition(id, status, options = {}) {
     return this.#change(items => {
       const item = items.find(item => item.id === id);
       if (!item) throw new RepairError(404, 'Demo PR not found.');
@@ -99,10 +114,30 @@ class RepairStore {
         throw new RepairError(409, 'This demo PR cannot move from ' + item.status + ' to the requested status.');
       }
       if (status === 'Approved') ensureAvailable(items, item);
+      if (options.trigger && status === 'Completed' && !profiles.has(options.profile ?? 'improved')) {
+        throw new RepairError(400, 'Choose a supported synthetic verification profile.');
+      }
       const at = new Date().toISOString();
       item.status = status;
       item.updatedAt = at;
       item.history.push({ status, at });
+      if (options.trigger && status === 'Completed' && item.roadId === 'RD-012') {
+        item.verificationRun = {
+          runId: randomUUID(), repairPrId: item.id, roadId: item.roadId,
+          startedAt: at, profile: options.profile ?? 'improved', publication: 'queued',
+        };
+      }
+      return item;
+    });
+  }
+  setPublication(id, runId, publication) {
+    return this.#change(items => {
+      const item = items.find(item => item.id === id);
+      if (!item || item.verificationRun?.runId !== runId) {
+        throw new RepairError(404, 'Verification run not found.');
+      }
+      if (!publicationStates.has(publication)) throw new RepairError(400, 'Invalid publication state.');
+      item.verificationRun.publication = publication;
       return item;
     });
   }
