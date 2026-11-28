@@ -1,5 +1,7 @@
 const path = require('node:path');
 const dotenv = require('dotenv');
+const { Kafka, Partitioners, logLevel } = require('kafkajs');
+const { publishRun } = require('../scripts/publishSurfaceReadings');
 const { createApp } = require('./app');
 const { readConfig } = require('./config');
 const { ObservationStream } = require('./events/stream');
@@ -24,7 +26,26 @@ function main() {
   const bridge = createBridge(makeConsumer(config), store, stream);
   const evidence = new EvidenceStore(path.join(__dirname, '../data/road-evidence.json'));
   const assessmentBridge = createAssessmentBridge(makeConsumer(config, ASSESSMENT_GROUP_ID), evidence);
-  const app = createApp({ origin: config.origin, store, stream, bridge, evidence, assessmentBridge });
+  const kafka = new Kafka({
+    clientId: 'roadgit-ci-verification-publisher',
+    brokers: config.brokers, ssl: false,
+    sasl: { mechanism: 'scram-sha-512', username: config.username, password: config.password },
+    logLevel: logLevel.NOTHING, logCreator: () => () => {},
+    connectionTimeout: 5000, requestTimeout: 10000,
+    retry: { retries: 2, initialRetryTime: 300 },
+  });
+  async function publish(run) {
+    const producer = kafka.producer({
+      createPartitioner: Partitioners.DefaultPartitioner, allowAutoTopicCreation: false,
+    });
+    try {
+      await producer.connect();
+      return await publishRun(producer, run);
+    } finally {
+      await producer.disconnect().catch(() => log('verification_producer_disconnect_failed'));
+    }
+  }
+  const app = createApp({ origin: config.origin, store, stream, bridge, evidence, assessmentBridge, publish });
   const server = app.listen(config.port);
   let stopping = false;
 
