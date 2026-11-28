@@ -1,6 +1,5 @@
 const fs = require('node:fs/promises');
-const path = require('node:path');
-const { randomUUID } = require('node:crypto');
+const { writeJson } = require('../storage/write-json');
 const { isEvidence } = require('./validation');
 
 const slotOf = event => event.event_type === 'road_assessment' ? event.phase : 'verification';
@@ -74,13 +73,9 @@ class EvidenceStore {
     }
     const events = Array.from(roads.values()).flatMap(r => [r.before, r.after, r.verification].filter(Boolean));
     const snapshot = { version: 1, events, seen_ids: [...this.#seen, idOf(event)] };
-    const temp = this.#file + '.' + randomUUID() + '.tmp';
     try {
-      await fs.mkdir(path.dirname(this.#file), { recursive: true });
-      await fs.writeFile(temp, JSON.stringify(snapshot), { flag: 'wx', mode: 0o600, flush: true });
-      await fs.rename(temp, this.#file);
+      await writeJson(this.#file, snapshot);
     } catch {
-      await fs.rm(temp, { force: true }).catch(() => {});
       throw new SnapshotError('Snapshot write failed');
     }
     this.#roads = roads;

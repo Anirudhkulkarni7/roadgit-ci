@@ -22,7 +22,9 @@ export function RequestDetails({ item }: { item: RepairRequest }) {
       </section>}
       <section className="pr-history">
         <h4><Clock3 size={14}/>Activity timeline</h4>
-        <ol>{item.activity.map(event => <li key={event.date}><span>{event.date}</span><p>{event.text}</p></li>)}</ol>
+        <ol>{item.activity.map(event => <li key={event.text}>
+          {event.date.includes('T') ? <time dateTime={event.date}>{new Date(event.date).toLocaleString()}</time> : <span>{event.date}</span>}
+          <p>{event.text}</p></li>)}</ol>
       </section>
     </div>
   </div>

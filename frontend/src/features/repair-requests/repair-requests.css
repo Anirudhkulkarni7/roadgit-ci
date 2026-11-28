@@ -1,4 +1,12 @@
 .pr-screen { display: grid; gap: 16px; }
+.pr-sources { display: flex; gap: 8px; flex-wrap: wrap; }
+.pr-sources [aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.pr-actions { display: grid; justify-items: start; gap: 10px; padding: 0 16px 16px; }
+.pr-feedback { color: #f1ba7a; padding: 8px 16px; font-size: 13px; }
+.pr-screen button:disabled { opacity: .6; }
+.pr-history li:has(time) { grid-template-columns: minmax(80px, .65fr) 1fr; }
+.pr-history time { color: var(--muted); font-size: 11px; }
+.pr-draft h3 { margin-top: 12px; overflow-wrap: anywhere; }
 .pr-hero {
   position: relative;
   isolation: isolate;

@@ -1,11 +1,14 @@
 const express = require('express');
 const cors = require('cors');
 const { HISTORY_LIMIT } = require('./observations/store');
+const { RepairStore } = require('./repairs/store');
+const { repairRoutes } = require('./repairs/routes');
 
-function createApp({ origin, store, stream, bridge, evidence, assessmentBridge }) {
+function createApp({ origin, store, stream, bridge, evidence, assessmentBridge, repairs = new RepairStore() }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin }));
+  app.use('/api/repair-prs', repairRoutes(repairs));
   app.get('/health', (_req, res) => {
     const kafka = bridge.status();
     res.status(kafka.connected ? 200 : 503).json({ status: kafka.connected ? 'ok' : 'degraded', kafka });

@@ -20,6 +20,6 @@ export function RoadDetails({ road, onOpenRepairs }: { road: Road; onOpenRepairs
       <dl className="observation"><dt>Observations</dt><dd>{road.observations} <small>samples</small></dd></dl>
       <div className="road-note"><h4>Road notes</h4><p>{road.description}</p></div>
     </div>
-    <button type="button" className="repairs-link" onClick={onOpenRepairs}><GitPullRequest size={14}/>Preview repair PRs<ArrowUpRight size={14}/></button>
+    <button type="button" className="repairs-link" onClick={onOpenRepairs}><GitPullRequest size={14}/>Open repair PRs<ArrowUpRight size={14}/></button>
   </aside>
 }

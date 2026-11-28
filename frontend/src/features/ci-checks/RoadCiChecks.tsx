@@ -17,7 +17,7 @@ function OutcomeCard({ outcome }: { outcome: Outcome }) {
   </div>
 }
 
-export function RoadCiChecks() {
+export function RoadCiChecks({ roadId = 'RD-012' }: { roadId?: string }) {
   const [selected, setSelected] = useState(runs[0])
   const inspector = useRef<HTMLElement>(null)
 
@@ -31,8 +31,8 @@ export function RoadCiChecks() {
 
   return <div className="ci-screen">
     <header className="ci-heading"><div><h1>Road CI Checks</h1>
-      <p>Review synthetic sensor verification and illustrative road CI runs.</p></div></header>
-    <CondenseRoadEvidence title="Live Condense Verification" roadId="RD-012"/>
+      <p>Condense processes synthetic sensor runs independently of demo repair PRs.</p></div></header>
+    <CondenseRoadEvidence title="Live Condense Verification" roadId={roadId}/>
     <header className="ci-heading"><h2>Demo verification runs</h2><SampleLabel/></header>
     <section className="ci-overview" aria-label="Verification outcome counts, static sample data">
       {overviewOrder.map(outcome => <OutcomeCard key={outcome} outcome={outcome}/>)}

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MapPin, Plus } from 'lucide-react'
 import { requests, statuses } from './fixtures'
 import type { Status, RepairRequest, Segment } from './fixtures'
@@ -6,28 +6,82 @@ import { RequestQueue } from './RequestQueue'
 import { RequestDetails } from './RequestDetails'
 import { RequestForm } from './RequestForm'
 import { StatusIcon } from './RequestStatus'
+import { advanceRepair, listRepairs } from './api'
 import './repair-requests.css'
 
-export function RepairRequests({ initialRoad }: { initialRoad?: Segment }) {
-  const [selected, setSelected] = useState(() =>
+export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenChecks }: {
+  initialRoad?: Segment; requestId?: number; onSelectSaved: (id: number) => void; onOpenChecks: (roadId: string) => void
+}) {
+  const [sample, setSample] = useState(() =>
     initialRoad ? requests.find(item => item.roadId === initialRoad.id) : requests[0]
   )
   const [filter, setFilter] = useState<Status | null>(null)
   const [creating, setCreating] = useState(false)
+  const [illustrative, showIllustrative] = useState(false)
+  const [saved, setSaved] = useState<RepairRequest[]>([])
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState('')
   const details = useRef<HTMLElement>(null)
-  const items = requests.filter(item => !filter || item.status === filter)
+  const queue = illustrative ? requests : saved
+  const items = queue.filter(item => !filter || item.status === filter)
+  const selectedSaved = requestId !== undefined ? items.find(item => item.id === requestId) :
+    items.find(item => item.roadId === initialRoad?.id) ?? items[0]
+  const selected = illustrative ? items.find(item => item.id === sample?.id) ?? items[0] : selectedSaved
+
+  useEffect(() => {
+    const controller = new AbortController()
+    listRepairs(controller.signal).then(items => {
+      if (!controller.signal.aborted) { setSaved(items); setLoadError(false) }
+    }).catch(() => {
+      if (!controller.signal.aborted) setLoadError(true)
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false)
+    })
+    return () => controller.abort()
+  }, [revision])
+
+  function reload() { setLoading(true); setRevision(n => n + 1) }
+
+  function created(item: RepairRequest) {
+    setSaved(rows => [item, ...rows])
+    setCreating(false)
+    showIllustrative(false)
+    setFilter(null)
+    setActionError('')
+    onSelectSaved(item.id)
+  }
+
+  async function advance(action: 'approve' | 'complete') {
+    if (!selectedSaved || busy || illustrative) return
+    onSelectSaved(selectedSaved.id)
+    setBusy(true)
+    setActionError('')
+    try {
+      const next = await advanceRepair(selectedSaved.id, action)
+      setSaved(rows => rows.map(item => item.id === next.id ? next : item))
+      setFilter(null)
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'Unable to update the demo PR.')
+      reload()
+    } finally { setBusy(false) }
+  }
 
   function toggleFilter(status: Status) {
     const next = filter === status ? null : status
     setFilter(next)
     if (next && selected?.status !== next) {
-      const first = requests.find(item => item.status === next)
-      if (first) setSelected(first)
+      const first = queue.find(item => item.status === next)
+      if (first) { if (illustrative) setSample(first); else onSelectSaved(first.id) }
     }
   }
 
   function inspect(item: RepairRequest) {
-    setSelected(item)
+    setActionError('')
+    if (illustrative) setSample(item)
+    else onSelectSaved(item.id)
     if (window.matchMedia('(max-width: 1050px)').matches) {
       details.current?.focus({ preventScroll: true })
       details.current?.scrollIntoView({ block: 'start' })
@@ -37,28 +91,47 @@ export function RepairRequests({ initialRoad }: { initialRoad?: Segment }) {
   return <div className="pr-screen">
     <header className="pr-hero">
       <div className="pr-hero-copy">
-        <div className="pr-context"><MapPin size={13}/>Bengaluru Central<span> / </span>Static preview data</div>
+        <div className="pr-context"><MapPin size={13}/>Bengaluru Central<span> / </span>Demo repair workflow</div>
         <h1>Repair Pull Requests</h1>
         <p>Review roadwork proposals, agency plans, and repair windows.</p>
-        <button className="pr-primary" onClick={() => setCreating(true)}><Plus size={16}/>Create Repair PR</button>
+        <button className="pr-primary" disabled={loading || loadError || busy} onClick={() => setCreating(true)}><Plus size={16}/>Create Repair PR</button>
       </div>
     </header>
+    <div className="pr-sources" role="group" aria-label="Request source">
+      {[{ label: 'Saved demo PRs', samples: false }, { label: 'Illustrative sample PRs', samples: true }].map(({ label, samples }) => <button key={label} className="pr-secondary"
+        disabled={busy} aria-pressed={illustrative === samples} onClick={() => {
+          showIllustrative(samples); setFilter(null); setActionError('')
+        }}>{label}</button>)}
+    </div>
+    {!illustrative && loadError && <p className="pr-feedback" role="alert">Saved PRs are unavailable. <button className="pr-secondary" onClick={reload}>Retry</button></p>}
+    {!illustrative && loading && <p role="status">Loading saved demo PRs…</p>}
+    {!illustrative && actionError && <p className="pr-feedback" role="alert">{actionError}</p>}
+    {(illustrative || (!loading && !loadError)) && <>
     <div className="pr-filters" role="group" aria-label="Filter repair requests by status">
-      {statuses.map(status => <button key={status} className="pr-filter" data-status={status} aria-pressed={filter === status}
+      {statuses.filter(status => illustrative || status !== 'Conflict').map(status => <button key={status} disabled={busy} className="pr-filter" data-status={status} aria-pressed={filter === status}
         aria-label={'Filter by ' + status} onClick={() => toggleFilter(status)}>
         <span className="pr-filter-icon"><StatusIcon status={status} size={19}/></span>
-        <span>{status}</span><strong>{requests.filter(item => item.status === status).length}</strong>
+        <span>{status}</span><strong>{queue.filter(item => item.status === status).length}</strong>
       </button>)}
     </div>
     <div className="pr-columns">
       <RequestQueue items={items} selected={selected} filter={filter} onSelect={inspect} onClear={() => setFilter(null)}/>
       <aside ref={details} id="pr-details" tabIndex={-1} className="panel pr-details" aria-label={selected ? 'Details of repair PR ' + selected.id : 'Request details'}>
-        {selected ? <RequestDetails item={selected}/> : <div className="pr-detail-body">
-          <h2>No repair requests{initialRoad && ' for ' + initialRoad.name}</h2>
-          <p className="pr-description">This static preview includes no repair PRs{initialRoad && ' for ' + initialRoad.id}.</p>
+        {selected ? <><RequestDetails item={selected}/>
+          {!illustrative && <div className="pr-actions">
+            {selected.status === 'Proposed' && <button className="pr-primary" disabled={busy} onClick={() => advance('approve')}>Approve proposal</button>}
+            {selected.status === 'Approved' && <button className="pr-primary" disabled={busy} onClick={() => advance('complete')}>Mark demo work completed</button>}
+            {selected.status === 'Completed' && <>
+              <p className="pr-description">Condense sensor evidence for this road was generated independently of this demo PR.</p>
+              <button className="pr-secondary" onClick={() => onOpenChecks(selected.roadId)}>View independent Road CI result</button>
+            </>}
+          </div>}
+        </> : <div className="pr-detail-body">
+          <h2>{items.length ? 'Select a repair PR' : 'No matching repair PRs'}</h2>
+          {!illustrative && !queue.length && <p className="pr-description">Create a proposal to start the demo workflow.</p>}
         </div>}
       </aside>
-    </div>
-    {creating && <RequestForm onDismiss={() => setCreating(false)}/>}
+    </div></>}
+    {creating && <RequestForm roadId={initialRoad?.id ?? selected?.roadId ?? 'RD-012'} onSaved={created} onDismiss={() => setCreating(false)}/>}
   </div>
 }
