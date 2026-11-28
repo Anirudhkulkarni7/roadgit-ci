@@ -1,6 +1,4 @@
 const path = require('node:path');
-const dotenv = require('dotenv');
-const { Kafka, Partitioners, logLevel } = require('kafkajs');
 const { readConfig } = require('../src/config');
 
 const TOPIC = 'fleetguard-labs_surface-readings';
@@ -38,6 +36,54 @@ function createReadings(phase) {
   }));
 }
 
+// Reuse the original profiles, but correlate every sample with its own run.
+const RUN_PROFILES = new Set(['improved', 'unimproved', 'low_baseline']);
+
+function createRunReadings({ runId, repairPrId, roadId, startedAt, profile = 'improved' }) {
+  if (typeof runId !== 'string' || !/^[a-zA-Z0-9_-]{1,80}$/.test(runId) ||
+      !Number.isSafeInteger(repairPrId) || repairPrId < 1 ||
+      roadId !== ROAD_ID || typeof startedAt !== 'string' ||
+      !Number.isFinite(Date.parse(startedAt)) || !RUN_PROFILES.has(profile)) {
+    throw new Error('Invalid synthetic verification run');
+  }
+
+  // Simulated observation times, not physical repair times.
+  // Both phases precede the persisted trigger time; retries reuse that time.
+  const endMs = Date.parse(startedAt);
+  return ['before', 'after'].flatMap(phase => {
+    const phaseStart = endMs - (phase === 'before' ? 120000 : 60000);
+    return createReadings(phase).map((reading, index) => {
+      let vibration = reading.vibration_rms_g;
+      if (profile === 'unimproved' && phase === 'after') {
+        vibration = PROFILES.before.vibration[index];
+      }
+      if (profile === 'low_baseline' && phase === 'before') {
+        vibration = PROFILES.after.vibration[index];
+      }
+      return {
+        ...reading,
+        run_id: runId,
+        repair_pr_id: repairPrId,
+        sample_id: runId + ':' + phase + ':' + String(index + 1).padStart(2, '0'),
+        observed_at: new Date(phaseStart + index * 5000).toISOString(),
+        vibration_rms_g: vibration,
+      };
+    });
+  });
+}
+
+async function publishRun(producer, run) {
+  const readings = createRunReadings(run);
+  const messages = readings.map(reading => ({
+    key: reading.run_id,
+    value: JSON.stringify(reading),
+  }));
+  // The caller owns the producer lifecycle and must handle failures.
+  // A broker acknowledgement is not a CI verdict.
+  await producer.send({ topic: TOPIC, acks: -1, messages });
+  return { runId: run.runId, sampleCount: messages.length };
+}
+
 async function main(args) {
   const [phase] = args;
   if (args.length !== 1 || !Object.hasOwn(PROFILES, phase)) {
@@ -45,6 +91,8 @@ async function main(args) {
     process.exitCode = 1;
     return;
   }
+  const dotenv = require('dotenv');
+  const { Kafka, Partitioners, logLevel } = require('kafkajs');
   dotenv.config({ path: path.join(__dirname, '../.env'), quiet: true });
   const { brokers, username, password } = readConfig(process.env);
   const kafka = new Kafka({
@@ -81,4 +129,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createReadings };
+module.exports = { createReadings, createRunReadings, publishRun };
