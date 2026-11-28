@@ -38,21 +38,62 @@ const producer = kafka.producer({
   createPartitioner: Partitioners.DefaultPartitioner,
 });
 
-const readings = {
-  before: new Map(),
-  after: new Map(),
-};
+// Legacy samples retain their original IDs and independent evidence.
+// PR-linked samples are isolated by run ID; no new Kafka topic is required.
+const MAX_RUNS = 100;
+const RUN_TTL_MS = 60 * 60 * 1000;
+const runs = new Map();
 
-const published = {
-  before: false,
-  after: false,
-  verification: false,
-};
+function createRun(event, now) {
+  return {
+    runId: event.run_id ?? null,
+    repairPrId: event.repair_pr_id ?? null,
+    readings: { before: new Map(), after: new Map() },
+    published: { before: false, after: false, verification: false },
+    sourceOffsets: { before: null, after: null },
+    lastSeenAt: now,
+  };
+}
 
-const sourceOffsets = {
-  before: null,
-  after: null,
-};
+const legacy = createRun({}, 0);
+
+function validCorrelation(event) {
+  if (!Object.hasOwn(event, "run_id") && !Object.hasOwn(event, "repair_pr_id")) {
+    return true;
+  }
+  return (
+    typeof event.run_id === "string" &&
+    /^[a-zA-Z0-9_-]{1,80}$/.test(event.run_id) &&
+    Number.isSafeInteger(event.repair_pr_id) &&
+    event.repair_pr_id > 0 &&
+    typeof event.sample_id === "string" &&
+    event.sample_id.startsWith(event.run_id + ":")
+  );
+}
+
+function getRun(event, now = Date.now()) {
+  if (!event.run_id) return legacy;
+
+  for (const [id, run] of runs) {
+    if (now - run.lastSeenAt >= RUN_TTL_MS) runs.delete(id);
+  }
+
+  let run = runs.get(event.run_id);
+  if (!run) {
+    if (runs.size >= MAX_RUNS) return null;
+    run = createRun(event, now);
+    runs.set(event.run_id, run);
+  }
+  if (run.repairPrId !== event.repair_pr_id) return null;
+  run.lastSeenAt = now;
+  return run;
+}
+
+function correlation(run) {
+  return run.runId === null
+    ? {}
+    : { run_id: run.runId, repair_pr_id: run.repairPrId };
+}
 
 let accepted = 0;
 let skipped = 0;
@@ -65,6 +106,7 @@ function validReading(event) {
     event.event_type === "synthetic_surface_reading" &&
     event.evidence_source === "synthetic_hackathon_demo" &&
     event.road_id === ROAD_ID &&
+    validCorrelation(event) &&
     (event.phase === "before" || event.phase === "after") &&
     typeof event.sample_id === "string" &&
     event.sample_id.length > 0 &&
@@ -83,8 +125,8 @@ function validReading(event) {
   );
 }
 
-function phaseComplete(phase) {
-  const samples = [...readings[phase].values()];
+function phaseComplete(run, phase) {
+  const samples = [...run.readings[phase].values()];
 
   if (samples.length !== REQUIRED_SAMPLES) {
     return false;
@@ -103,8 +145,8 @@ function phaseComplete(phase) {
   );
 }
 
-function metrics(phase) {
-  const samples = [...readings[phase].values()];
+function metrics(run, phase) {
+  const samples = [...run.readings[phase].values()];
   const values = samples.map((event) => event.vibration_rms_g);
   const round = (number) => Math.round(number * 10000) / 10000;
 
@@ -125,7 +167,7 @@ async function emit(event) {
     topic: OUTPUT_TOPIC,
     messages: [
       {
-        key: ROAD_ID,
+        key: event.run_id ?? ROAD_ID,
         value: JSON.stringify(event),
       },
     ],
@@ -133,27 +175,30 @@ async function emit(event) {
 
   console.log(
     `[FleetGuard Surface] Published ${event.event_type} ` +
-      `(${event.phase || event.verification_result})`,
+      `(${event.phase || event.verification_result}) run=${event.run_id ?? "legacy"}`,
   );
 }
 
-async function publishReadyResults() {
+async function publishReadyResults(run, publish = emit) {
+  const { published, sourceOffsets } = run;
+  const suffix = run.runId === null ? "synthetic-v1" : "run:" + run.runId;
   for (const phase of ["before", "after"]) {
-    if (!phaseComplete(phase) || published[phase]) {
+    if (!phaseComplete(run, phase) || published[phase]) {
       continue;
     }
 
-    const measured = metrics(phase);
+    const measured = metrics(run, phase);
 
     const elevated =
       phase === "before"
         ? measured.mean_vibration_rms_g >= LIMITS.elevatedBeforeG
         : measured.mean_vibration_rms_g > LIMITS.lowAfterG;
 
-    await emit({
+    await publish({
       schema_version: "1.0",
+      ...correlation(run),
       event_type: "road_assessment",
-      assessment_id: `${ROAD_ID}:${phase}:synthetic-v1`,
+      assessment_id: `${ROAD_ID}:${phase}:${suffix}`,
       road_id: ROAD_ID,
       phase,
       assessment_status: elevated
@@ -172,22 +217,23 @@ async function publishReadyResults() {
   }
 
   if (
-    !phaseComplete("before") ||
-    !phaseComplete("after") ||
+    !phaseComplete(run, "before") ||
+    !phaseComplete(run, "after") ||
     published.verification
   ) {
     return;
   }
 
-  const before = metrics("before");
-  const after = metrics("after");
+  const before = metrics(run, "before");
+  const after = metrics(run, "after");
 
   const reductionPct =
-    Math.round(
-      ((before.mean_vibration_rms_g - after.mean_vibration_rms_g) /
-        before.mean_vibration_rms_g) *
-        10000,
-    ) / 100;
+    before.mean_vibration_rms_g === 0
+      ? null
+      : Math.round(
+          ((before.mean_vibration_rms_g - after.mean_vibration_rms_g) /
+            before.mean_vibration_rms_g) * 10000,
+        ) / 100;
 
   const result =
     before.mean_vibration_rms_g < LIMITS.elevatedBeforeG
@@ -197,10 +243,13 @@ async function publishReadyResults() {
         ? "passed"
         : "failed";
 
-  await emit({
+  await publish({
     schema_version: "1.0",
+    ...correlation(run),
     event_type: "road_ci_verification",
-    verification_id: `${ROAD_ID}:synthetic-before-after:v1`,
+    verification_id: run.runId === null
+      ? `${ROAD_ID}:synthetic-before-after:v1`
+      : `${ROAD_ID}:verification:run:${run.runId}`,
     road_id: ROAD_ID,
     verification_result: result,
     before,
@@ -249,12 +298,22 @@ async function start() {
         return;
       }
 
-      const samples = readings[event.phase];
+      // A single replica and one Kafka key per run keep its readings together.
+      if (event.run_id && message.key?.toString() !== event.run_id) {
+        skipped++;
+        return;
+      }
+      const run = getRun(event);
+      if (!run) {
+        skipped++;
+        return;
+      }
+      const samples = run.readings[event.phase];
 
       if (!samples.has(event.sample_id) && samples.size < REQUIRED_SAMPLES) {
         samples.set(event.sample_id, event);
 
-        sourceOffsets[event.phase] = {
+        run.sourceOffsets[event.phase] = {
           topic,
           partition,
           offset: message.offset,
@@ -264,7 +323,7 @@ async function start() {
       }
 
       // Also retries pending output on duplicate delivery.
-      await publishReadyResults();
+      await publishReadyResults(run);
 
       if (accepted === 1 || accepted % 6 === 0) {
         console.log(
