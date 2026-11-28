@@ -7,10 +7,12 @@ import { RequestDetails } from './RequestDetails'
 import { RequestForm } from './RequestForm'
 import { StatusIcon } from './RequestStatus'
 import { advanceRepair, listRepairs } from './api'
+import type { SyntheticProfile } from './api'
+import { CompleteWithVerification, PrVerification } from './PrVerification'
 import './repair-requests.css'
 
 export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenChecks, creating, onCreate, onDismiss }: {
-  initialRoad?: Segment; requestId?: number; onSelectSaved: (id: number) => void; onOpenChecks: (roadId: string) => void
+  initialRoad?: Segment; requestId?: number; onSelectSaved: (id: number) => void; onOpenChecks: (selection: string | number) => void
   creating: boolean; onCreate: () => void; onDismiss: () => void
 }) {
   const [sample, setSample] = useState(() =>
@@ -53,13 +55,13 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
     onSelectSaved(item.id)
   }
 
-  async function advance(action: 'approve' | 'complete') {
+  async function advance(action: 'approve' | 'complete', profile?: SyntheticProfile) {
     if (!selectedSaved || busy || illustrative) return
     onSelectSaved(selectedSaved.id)
     setBusy(true)
     setActionError('')
     try {
-      const next = await advanceRepair(selectedSaved.id, action)
+      const next = await advanceRepair(selectedSaved.id, action, profile)
       setSaved(rows => rows.map(item => item.id === next.id ? next : item))
       setFilter(null)
     } catch (error) {
@@ -119,10 +121,13 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
         {selected ? <RequestDetails item={selected} demo={!illustrative}>
           {!illustrative && <div className="pr-actions">
             {selected.status === 'Proposed' && <button className="pr-primary" disabled={busy} onClick={() => advance('approve')}>Approve proposal</button>}
-            {selected.status === 'Approved' && <button className="pr-primary" disabled={busy} onClick={() => advance('complete')}>Mark demo work completed</button>}
+            {selected.status === 'Approved' && (selected.roadId === 'RD-012'
+              ? <CompleteWithVerification key={selected.id} busy={busy} onComplete={profile => void advance('complete', profile)}/>
+              : <button className="pr-primary" disabled={busy} onClick={() => advance('complete')}>Mark demo work completed</button>)}
             {selected.status === 'Completed' && <>
-              <p className="pr-description">Condense sensor evidence for this road was generated independently of this demo PR.</p>
-              <button className="pr-secondary" onClick={() => onOpenChecks(selected.roadId)}>View independent Road CI result</button>
+              <PrVerification key={selected.id} id={selected.id}/>
+              {selected.roadId === 'RD-012' && <button className="pr-secondary" onClick={() => onOpenChecks(selected.id)}>Open PR-linked Road CI</button>}
+              <button className="pr-secondary" onClick={() => onOpenChecks(selected.roadId)}>View independent road evidence</button>
             </>}
           </div>}
         </RequestDetails> : <div className="pr-detail-body">
