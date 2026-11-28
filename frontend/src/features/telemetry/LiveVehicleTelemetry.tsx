@@ -1,27 +1,14 @@
 import type { ReactNode } from 'react'
 import { Activity, Cable, Clock3, Truck } from 'lucide-react'
-import { useVehicleTelemetry } from './useVehicleTelemetry'
+import { feedStatus, staleAfterMs, useVehicleTelemetry } from './useVehicleTelemetry'
 import './telemetry.css'
 
-const staleAfterMs = 60_000
 const utc = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
 })
 
 function EventTime({ value }: { value: string }) {
   return <time dateTime={value} title={value}>{utc.format(new Date(value))}</time>
-}
-
-function feedStatus(feed: ReturnType<typeof useVehicleTelemetry>) {
-  const { summary, summaryState, snapshotState, streamState, vehicles, now } = feed
-  if (summaryState === 'error') return snapshotState === 'error' || streamState === 'reconnecting' ? 'API unavailable' : 'Summary unavailable'
-  if (summary && !summary.kafka.connected) return 'Kafka disconnected'
-  if (snapshotState === 'error') return 'Vehicle data unavailable'
-  if (streamState === 'reconnecting') return 'Stream reconnecting'
-  if (!summary || snapshotState === 'loading' || streamState !== 'ready') return 'Connecting'
-  if (!vehicles.length) return 'Awaiting observations'
-  if (vehicles.every(v => now - Date.parse(v.observed_at) >= staleAfterMs)) return 'Stale telemetry'
-  return 'Live'
 }
 
 export function LiveVehicleTelemetry({ showVehicles, children }: { showVehicles: boolean; children: ReactNode }) {
@@ -47,6 +34,7 @@ export function LiveVehicleTelemetry({ showVehicles, children }: { showVehicles:
     {unavailable && <p className="feed-notice">
       {kafkaDetail && <>Consumer state: {kafkaDetail.state.replaceAll('_', ' ')}. {kafkaDetail.error && kafkaDetail.error.replaceAll('_', ' ') + '. '}</>}
       {status === 'Stale telemetry' ? 'The latest vehicle observation is at least one minute old.' :
+        status === 'Polling vehicle snapshots' ? 'Refreshing vehicle readings while the live stream reconnects.' :
         vehicles.length || summary ? 'Showing last available readings while the feed recovers.' : 'Waiting for the telemetry service. Retrying automatically.'}
     </p>}
     </section>

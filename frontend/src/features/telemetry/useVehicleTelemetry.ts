@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react'
-import { fetchSummary, fetchVehicles, isObservation } from './api'
-import type { FleetSummary, VehicleObservation } from './api'
+import { fetchSummary } from './api.ts'
+import type { FleetSummary, VehicleObservation } from './api.ts'
+import { startVehicleStream } from './vehicleStream.ts'
+import type { RequestState, StreamState } from './vehicleStream.ts'
 
 type Fleet = Map<string, VehicleObservation>
-type RequestState = 'loading' | 'ok' | 'error'
-type StreamState = 'connecting' | 'ready' | 'reconnecting'
+export const staleAfterMs = 60_000
 
-function putLatest(fleet: Fleet, observation: VehicleObservation) {
-  const previous = fleet.get(observation.asset_id)
-  if (!previous || Date.parse(observation.observed_at) >= Date.parse(previous.observed_at)) {
-    fleet.set(observation.asset_id, observation)
-  }
+export function feedStatus(feed: ReturnType<typeof useVehicleTelemetry>) {
+  const { summary, summaryState, snapshotState, streamState, vehicles, now } = feed
+  if (summaryState === 'error') return snapshotState === 'error' ? 'API unavailable' : 'Summary unavailable'
+  if (summary && !summary.kafka.connected) return 'Kafka disconnected'
+  if (snapshotState === 'error') return 'Vehicle data unavailable'
+  if (vehicles.length && vehicles.every(v => now - Date.parse(v.observed_at) >= staleAfterMs)) return 'Stale telemetry'
+  if (streamState === 'polling') return 'Polling vehicle snapshots'
+  if (streamState === 'reconnecting') return 'Stream reconnecting'
+  if (!summary || snapshotState === 'loading' || streamState === 'connecting') return 'Connecting'
+  if (!vehicles.length) return 'Awaiting observations'
+  return streamState === 'live' ? 'Live' : 'Connecting'
 }
 
 export function useVehicleTelemetry() {
@@ -23,41 +30,8 @@ export function useVehicleTelemetry() {
 
   useEffect(() => {
     const lifetime = new AbortController()
-    let snapshotRequest: AbortController | undefined
-    let pendingUpdates: Fleet | undefined
-    let needsSnapshot = true
+    const stream = startVehicleStream(setFleet, setSnapshotState, setStreamState)
     let fetchingSummary = false
-    let source: EventSource
-    let retryTimer: number | undefined
-
-    async function refreshVehicles() {
-      snapshotRequest?.abort()
-      const request = new AbortController()
-      snapshotRequest = request
-      // This snapshot replaces the previous backend session. Retain events arriving during the GET.
-      const updates: Fleet = new Map()
-      pendingUpdates = updates
-      try {
-        const observations = await fetchVehicles(request.signal)
-        if (request.signal.aborted) return
-        const next: Fleet = new Map()
-        observations.forEach(item => putLatest(next, item))
-        updates.forEach(item => putLatest(next, item))
-        setFleet(next)
-        setSnapshotState('ok')
-        needsSnapshot = false
-      } catch {
-        if (!request.signal.aborted) {
-          needsSnapshot = true
-          setSnapshotState('error')
-        }
-      } finally {
-        if (snapshotRequest === request) {
-          snapshotRequest = undefined
-          pendingUpdates = undefined
-        }
-      }
-    }
 
     async function refreshSummary() {
       if (fetchingSummary) return
@@ -74,66 +48,17 @@ export function useVehicleTelemetry() {
       }
     }
 
-    function onObservation(event: MessageEvent<string>) {
-      let value: unknown
-      try { value = JSON.parse(event.data) } catch { value = null }
-      if (!isObservation(value)) {
-        needsSnapshot = true
-        setSnapshotState('error')
-        return
-      }
-      if (pendingUpdates) putLatest(pendingUpdates, value)
-      setFleet(current => {
-        const next = new Map(current)
-        putLatest(next, value)
-        return next
-      })
-    }
-
-    function onReady() {
-      setStreamState('ready')
-      setSnapshotState('loading')
-      void refreshVehicles()
-    }
-
-    function onError() {
-      setStreamState('reconnecting')
-      // EventSource retries dropped streams itself. A rejected HTTP handshake can close it permanently.
-      if (source.readyState === EventSource.CLOSED) {
-        closeSource()
-        retryTimer = window.setTimeout(openSource, 3000)
-      }
-    }
-
-    function openSource() {
-      source = new EventSource('/api/events')
-      source.addEventListener('observation', onObservation)
-      source.addEventListener('ready', onReady)
-      source.addEventListener('error', onError)
-    }
-
-    function closeSource() {
-      source.removeEventListener('observation', onObservation)
-      source.removeEventListener('ready', onReady)
-      source.removeEventListener('error', onError)
-      source.close()
-    }
-
-    openSource()
-    void refreshVehicles()
     void refreshSummary()
     const poll = window.setInterval(() => {
       setNow(Date.now())
       void refreshSummary()
-      if (needsSnapshot && !snapshotRequest) void refreshVehicles()
+      stream.tick()
     }, 5000)
 
     return () => {
       clearInterval(poll)
-      clearTimeout(retryTimer)
       lifetime.abort()
-      snapshotRequest?.abort()
-      closeSource()
+      stream.close()
     }
   }, [])
 
