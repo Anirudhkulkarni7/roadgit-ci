@@ -2,172 +2,163 @@
 
 **Cars detect it. Engineers fix it. Cars verify it.**
 
-**Configure 2026 — Zeliot × Condense Hackathon** · **FleetGuard Labs** · **Team CFG-254W** · Connected Vehicle Insights
+**Configure 2026 — Zeliot × Condense** · **FleetGuard Labs (CFG-254W)** · Connected Vehicle Insights
 
-ROAD.GIT CI is a **hackathon prototype** exploring a GitHub-inspired workflow for road maintenance: collect simulated vehicle observations, assess synthetic road-surface evidence through Condense, manage demo repair pull requests (PRs), and inspect independently generated Road CI verification results.
+Road maintenance teams need a coordinated way to propose repairs, avoid overlapping work windows and assess whether conditions improve. ROAD.GIT CI brings Git-inspired review and continuous verification to that workflow. This is a working **hackathon MVP**, not a production municipal service.
 
-> **Accuracy note:** Five trucks generate *simulated* GPS/speed telemetry. They do not measure potholes. The separate synthetic surface-sensor demo produces Condense-processed evidence for **RD-012 Market Road only**. The four road-map segments and sample CI runs are illustrative. **No physical pothole or road repair has been verified**, and completing a PR does **not** start a new CI run.
+> **Evidence boundary:** Five simulated trucks supply GPS and speed only. The separate synthetic vibration publisher supplies evidence for RD-012 Market Road only. The map, road statuses and illustrative sample runs are fixtures, not live GIS diagnoses. Both before and after synthetic samples are generated when a demo repair is completed. No physical pothole or repair is verified.
 
-## What's implemented
+## What works
 
-| Area | Actual behavior |
+| Capability | Actual implementation |
 | --- | --- |
-| Connected-vehicle stream | Condense FleetGuard Vehicle Simulator produces telemetry for five simulated trucks; a deployed Condense JavaScript transform validates and normalizes the events. |
-| Live vehicle dashboard | Node.js consumes processed events; React shows vehicle position, speed, timestamps and connection status, with SSE updates. Surface condition remains `unknown`. |
-| Road map | Four **illustrative** segments: RD-012 Market Road, RD-008 Station Road, RD-021 Lake Road and RD-035 Park Avenue. Road labels, map markers and example statuses are not live geospatial diagnoses. |
-| Synthetic road evidence | Script publishes 12 before and 12 after readings for RD-012. Condense evaluates evidence quality, mean vibration and threshold-based before/after comparison. |
-| Road CI | Condense produces two `road_assessment` events and one `road_ci_verification` event; backend persists and exposes the actual results. Current recorded synthetic test: **0.335 g RMS before**, **0.0658 g RMS after**, **80.36% reduction**, **passed**. |
-| Repair PR workflow | Persisted demo PRs: create → approve → mark demo work completed, with dated audit history, validation and same-road overlapping work-window conflict detection. |
-| Navigation & demo scenarios | Interactive React screens for Live Road Health, Repair Pull Requests and Road CI Checks; illustrative examples remain separate from live synthetic-evidence results. |
+| Live Road Health | Five simulated vehicles, Kafka connection status, live SSE, REST snapshot fallback, illustrative road map and road detail drawer. |
+| Repair Pull Requests | Persisted proposals, date validation, same-road overlapping active work-window rejection, approval, completion and activity history. |
+| Road CI | Completion of an eligible RD-012 PR creates a unique run and publishes 24 correlated synthetic readings. Condense computes before/after assessments and the verdict. |
+| Evidence | Run-specific results and provenance, independent road evidence, explicit retry of the same run, and durable local repair/evidence snapshots. |
+| Command center | Responsive React workspace, compact desktop panels, connected evidence stages and a result dialog for newly observed completed runs. |
 
-A **PASSED** Road CI result means the synthetic readings met the demonstration's thresholds. It **does not** certify a completed physical repair. Current evidence was generated **independently** of the saved PRs.
+Git terminology is a workflow metaphor; the app does not create real GitHub pull requests.
 
-## Architecture at a glance
+## Architecture
 
 ```mermaid
 flowchart LR
-    VS["Condense Vehicle Simulator<br/>5 simulated trucks"] --> RAW["Kafka: fleetguard-labs_raw-events"]
-    RAW --> RS["Condense: Road Signals transform"]
-    RS --> PROCESSED["Kafka: fleetguard-labs_road-signals"]
-    PROCESSED --> API["Node.js / Express backend"]
-    SYN["Node.js synthetic surface publisher<br/>RD-012 only"] --> SENSOR["Kafka: fleetguard-labs_surface-readings"]
-    SENSOR --> EVIDENCE["Condense: Surface Evidence transform"]
-    EVIDENCE --> ASSESS["Kafka: fleetguard-labs_road-assessments"]
-    ASSESS --> API
-    API --> UI["React / Vite dashboard"]
-    UI --> PR["Demo Repair PR REST API<br/>JSON persistence"]
-    PR --> API
+  SIM["Condense Vehicle Simulator"] --> RAW["Kafka: raw-events"]
+  RAW --> RS["Condense Road Signals"]
+  RS --> SIGNALS["Kafka: road-signals"]
+  SIGNALS --> API["Node.js REST / SSE"]
+  UI["React command center"] <-->|HTTP / SSE| API
+  API --> PR["Repair PR store"]
+  PR --> PUB["RD-012 completion: unique run + 24 synthetic readings"]
+  PUB --> SURFACE["Kafka: surface-readings"]
+  SURFACE --> CI["Condense Surface Evidence v1.1.0"]
+  CI --> OUT["Kafka: road-assessments"]
+  OUT --> API
+  API --> STORE["Local evidence snapshot"]
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for event schemas, topics, consumer groups, persistence and data limitations.
-
-## Repository structure
-
-```text
-frontend/                  React + TypeScript + Vite dashboard
-backend/src/               Express APIs, Kafka consumers, storage, SSE
-backend/scripts/           Synthetic surface-reading publisher
-backend/test/              Backend tests
-condense/road-signals/     Source backup of deployed vehicle transform
-condense/surface-evidence/ Source backup of deployed synthetic evidence transform
-AI_USAGE.md                AI assistance / prebuild disclosure
-HACKATHON_PLAN.md          Historical build log and submission checklist
-```
-
-The processor sources in `condense/` are **backups of independently published Condense applications**. Editing them locally does **not** automatically redeploy the running applications.
+All four topics use the assigned `fleetguard-labs_` prefix. Condense performs actual streaming validation, aggregation and threshold-based verification. Node.js provides app-facing state, the synthetic publisher and HTTP/SSE delivery. See [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Local setup
 
-**Requirements:** Node.js **22+**, npm, organizer-authorized access to the FleetGuard Labs Kafka resources, and working Condense deployments. The Kafka broker and sandbox are organizer-managed and may not remain accessible after the event.
+Use **Node.js 22.13+ (22.x) or Node.js 24+** and npm, with authorized access to the organizer's temporary Kafka environment and running Condense connectors.
 
-1. Install backend dependencies and create a private environment file:
-
-   ```powershell
-   cd backend
-   npm install
-   Copy-Item .env.example .env
-   ```
-
-2. Edit `backend/.env` **only on your own machine**, using values from the authorized Kafka dashboard:
-
-   ```dotenv
-   PORT=4000
-   CORS_ORIGIN=http://localhost:5173
-   KAFKA_BROKERS=<broker-host:port>
-   KAFKA_USERNAME=<authorized-username>
-   KAFKA_PASSWORD=<authorized-password>
-   ```
-
-   Never commit or share real credentials. The Kafka sandbox currently uses **SASL_PLAINTEXT + SCRAM-SHA-512**, as configured by the organizer; this connection is not TLS-encrypted and should not be presented as an Internet-secure production deployment.
-
-3. Start the backend from `backend/`:
-
-   ```powershell
-   npm run dev
-   ```
-
-4. In a **second terminal**, start the frontend:
-
-   ```powershell
-   cd frontend
-   npm install
-   npm run dev
-   ```
-
-Open the localhost URL printed by Vite (usually `http://localhost:5173`; it may choose `5174` when 5173 is occupied). Vite proxies `/api` and `/health` to backend port 4000. **Do not start a second backend instance if port 4000 is already occupied.**
-
-## Kafka topics and Condense apps
-
-| Kafka topic | Producer | Consumer |
-| --- | --- | --- |
-| `fleetguard-labs_raw-events` | Condense vehicle simulator | Condense Road Signals |
-| `fleetguard-labs_road-signals` | Condense Road Signals | Node.js vehicle consumer |
-| `fleetguard-labs_surface-readings` | Synthetic publisher script | Condense Surface Evidence |
-| `fleetguard-labs_road-assessments` | Condense Surface Evidence | Node.js assessment consumer |
-
-The team prefix is `fleetguard-labs_`. Deployed connectors are the vehicle simulator, Road Signals processor and Surface Evidence processor. The measured road-evidence path uses a separately authored *synthetic* source, **not** the vehicle GPS feed.
-
-### Reproduce the RD-012 synthetic evidence demo
-
-After deploying the **Surface Evidence** processor and confirming it is listening, from `backend/` run:
+From the repository root in PowerShell:
 
 ```powershell
-npm run sensor:before
-npm run sensor:after
+cd backend
+npm ci
+Copy-Item .env.example .env
 ```
 
-The publisher sends **12 readings per phase**, from **three simulated IDs**. The current source uses fixed sample IDs/timestamps and the Condense processor retains phase state **in memory**. These commands are intended for a fresh demo run, not an indefinitely repeatable multi-run workflow: resending fixed IDs while the same processor state is populated will **not** produce a new PR-specific CI run.
+Only create the environment file if it does not already exist. Fill in the authorized values locally; never commit or share them.
 
-The Condense transform requires 12 unique readings per phase with 4 per simulated vehicle. Its example thresholds are **0.25 g** before, **0.12 g** after and a minimum **60% reduction** for passing. The recorded demonstration produced **80.36% reduction** and `passed`. Measurements, thresholds and decision are for the synthetic demonstration only.
+```dotenv
+PORT=4000
+CORS_ORIGIN=http://localhost:5173
+KAFKA_BROKERS=<authorized-broker-host:port>
+KAFKA_USERNAME=<authorized-username>
+KAFKA_PASSWORD=<authorized-password>
+```
 
-## Backend API
+The organizer's sandbox uses SASL_PLAINTEXT with SCRAM-SHA-512; this is not an encrypted production connection.
 
-| Route | Purpose |
+Start the backend:
+
+```powershell
+npm run dev
+```
+
+In a second terminal, from the repository root:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open the URL Vite prints (normally port 5173, or 5174 if occupied). The development proxy forwards /api and /health to port 4000. Do not run multiple backend instances with the same Kafka consumer groups. For a local backend without Nodemon, use npm start. The frontend build is static; a hosted deployment would require an appropriate reverse proxy and security controls.
+
+## Condense and Kafka setup
+
+| Topic | Producer | Consumer |
+| --- | --- | --- |
+| `fleetguard-labs_raw-events` | FleetGuard Vehicle Simulator | FleetGuard Road Processor |
+| `fleetguard-labs_road-signals` | FleetGuard Road Processor | Node vehicle consumer |
+| `fleetguard-labs_surface-readings` | Node synthetic publisher | FleetGuard Surface Processor |
+| `fleetguard-labs_road-assessments` | FleetGuard Surface Processor | Node assessment consumer |
+
+The three connectors were deployed in the assigned FleetGuard Labs workspace. The surface processor was updated to **v1.1.0**, one replica, preserving the existing connector and topics. Source backups, Dockerfiles and dependency manifests are in `condense/road-signals/` and `condense/surface-evidence/`. The simulator is organizer-provided.
+
+To reproduce deployment with organizer authorization, use the assigned workspace and topics, configure the simulator's Fleet Tracking And Management source to the raw topic, and publish the two JavaScript apps using their checked-in source and Dockerfiles. Configure the authorized Kafka credentials in private connector settings, use plain Docker image names (not registry URLs), deploy one replica per processor and verify logs and output messages. Local source changes do not automatically update Condense. Do not duplicate the existing deployments or use another team's resources.
+
+**Jury access:** The running connectors are in FleetGuard Labs (CFG-254W). Access must be arranged through organizer-approved workspace permissions or secure access instructions; no credentials are provided in this repository. The final submission must include verified pipeline access. Sandbox availability and permissions are organizer-controlled.
+
+## Reproduce the demo
+
+1. Confirm five simulated vehicles update in Live Road Health and both Kafka consumers are connected.
+2. In Repair Pull Requests, create an RD-012 proposal with an unused date window, then approve it.
+3. Select a synthetic scenario and mark demo work completed. This persists a unique run before publishing 12 before and 12 after samples from three simulated sensor IDs (four samples per vehicle per phase).
+4. Observe the recorded before/after stages and the PR-linked verdict. Open provenance to inspect IDs, timestamps and Kafka source offsets.
+5. Repeat with a new PR for each alternative scenario. Historical PRs and the independent road result must not acquire another PR's verdict.
+
+| Scenario | Before g RMS | After g RMS | Reduction | Expected verdict |
+| --- | ---: | ---: | ---: | --- |
+| Improved surface | 0.335 | 0.0658 | 80.36% | Passed |
+| Unimproved surface | 0.335 | 0.335 | 0% | Failed |
+| Low baseline | 0.0658 | 0.0658 | 0% | Insufficient evidence |
+
+Passing requires an elevated baseline >= 0.25 g RMS, after mean <= 0.12 g RMS and reduction >= 60%. These are synthetic demo thresholds, not engineering standards.
+
+An older independent demo can be generated from backend/ with npm run sensor:before and npm run sensor:after, using the fixed legacy IDs. A populated processor can deduplicate those IDs; the legacy CLI is not the repeatable PR workflow. Retained independent evidence is displayed separately. Fresh local setups do not automatically contain our historical PRs or evidence snapshots.
+
+## API and storage
+
+| Endpoint | Purpose |
 | --- | --- |
-| `GET /health` | Vehicle Kafka consumer health; does **not** represent both consumers |
-| `GET /api/vehicles` | Latest per-truck normalized observations |
-| `GET /api/observations?limit=50` | Recent observation history (in-memory, bounded) |
-| `GET /api/summary` | Session vehicle totals and vehicle consumer status |
-| `GET /api/events` | Server-Sent Events; named `observation` events |
-| `GET /api/road-evidence` | All locally captured Condense assessment snapshots and assessment Kafka status |
-| `GET /api/road-evidence/RD-012` | RD-012 before/after/verification; missing data is explicitly represented |
-| `GET /api/repair-prs` | List saved demo repair PRs |
-| `GET /api/repair-prs/:id` | Get one saved demo PR |
-| `POST /api/repair-prs` | Create demo proposal with title, roadId, description, agency, start, end |
-| `POST /api/repair-prs/:id/approve` | Proposed → Approved |
-| `POST /api/repair-prs/:id/complete` | Approved → Completed |
+| GET /health | Vehicle consumer status only |
+| GET /api/summary, /api/vehicles, /api/observations | Vehicle telemetry |
+| GET /api/events | SSE observation stream |
+| GET /api/road-evidence, /api/road-evidence/:roadId | Independent road evidence and assessment connectivity |
+| GET /api/repair-prs, /api/repair-prs/:id | Saved proposals |
+| POST /api/repair-prs | Create proposal: roadId, title, description, agency, start, end |
+| POST /api/repair-prs/:id/approve | Approve |
+| POST /api/repair-prs/:id/complete | Complete; optional profile improved, unimproved or low_baseline |
+| GET /api/repair-prs/:id/verification | Run, status, correlated evidence and Kafka status |
+| POST /api/repair-prs/:id/verification/retry | Retry eligible run with identical sample IDs |
 
-The Repair PR API is **local hackathon demo software, without production authentication or authorization**. Do not expose it as a public write-enabled service.
+Local JSON snapshots in backend/data/ are ignored by Git. They survive backend restart, but are not a shared database. Vehicle state is in memory. The frontend watches for silent SSE delivery after 15 seconds and uses REST snapshots while reconnecting, retaining a 60-second stale-data warning.
 
-Backend writes `backend/data/road-evidence.json` and `backend/data/repair-prs.json`; both are Git-ignored local files. The road assessment consumer persists accepted events for restart recovery; Kafka retention was configured at about **30 minutes** in the hackathon sandbox, so missed events may be unrecoverable.
+## Tests
 
-## Test and verification
+From the repository root:
 
 ```powershell
 cd backend
 npm test
-
-cd ../frontend
+cd ..
+node --test condense/surface-evidence/index.test.js
+cd frontend
+node --test
 npm run lint
 npm run build
 ```
 
-Manual journey: confirm five simulated trucks update, select RD-012, inspect **Condense Road Evidence**, create a **demo** Repair PR, approve and complete it, refresh to confirm persistence, then navigate to **independent** Condense Road CI results. Preserve the separation from illustrative map statuses and archived sample runs.
+Participant-reported final run at source commit `0dc727c`: **24 backend + 5 Condense + 4 frontend tests passed**, lint and build passed. Automated tests use mocks/isolated fixtures; separate live checks verified the three PR outcomes, result isolation, backend persistence, SSE recovery, blocked-stream REST fallback, SSE restoration and a newly triggered passing result dialog. Final clean-install reproduction and jury access checks remain to be completed.
 
-## Known limitations & next steps
+## Limitations, challenges and next steps
 
-- Real-world road sensing, accurate geospatial road matching and physical repair verification are **not implemented**.
-- Only RD-012 has a Condense-processed synthetic surface dataset; other three map segments use illustrations.
-- CI outcomes are not automatically triggered by completing a demo Repair PR, nor tied to a unique PR/run ID.
-- Synthetic source data and Condense state are fixed/in-memory; robust multi-run CI and durable stream processor state are future work.
-- Vehicle observation history is in-memory; repair/evidence snapshots are locally persisted but not shared or production-durable.
-- Broker credentials appeared in a development screenshot and **must be rotated by an authorized administrator**; update all running connectors and local clients together. Never publish the credential in this repository, video or submission.
-- Environment is organizer-provided, temporary and subject to sandbox availability.
+- Only RD-012 supports linked synthetic CI. There are no physical sensors, GPS-to-road matching or real repair certification.
+- The simulator and surface pipeline are separate. An unknown surface is correctly displayed as Not assessed.
+- Condense keeps run state in memory (bounded to 100 active runs, one-hour idle expiry); restart recovery and exactly-once delivery are not guaranteed. Retry resends the same batch, not a new verdict override.
+- Kafka retention is short (approximately 30 minutes); organizer infrastructure is temporary. Stored evidence may not be available on a new machine.
+- The local demo repair API is unauthenticated; do not expose it as a public write-enabled service.
+- Participant dependency scans reported zero frontend and backend production vulnerabilities; two moderate development-only Nodemon/minimatch warnings remain. Targeted secret/history checks are not exhaustive security clearance.
+- Production next steps: real calibrated vibration data, geospatial matching, durable stream state, authenticated municipal workflows and field validation.
 
-## Disclosure and license
+## License and disclosure
 
-The original frontend UI was prepared before the build window, as permitted under the event rules; the project-specific backend, Condense processors and live integrations were built during the hackathon. **OpenAI ChatGPT and Codex were used extensively for planning and code implementation**, under participant direction and with manual validation. Details: [AI_USAGE.md](AI_USAGE.md).
+Root [MIT license](LICENSE); bundled Barlow font [SIL Open Font License](frontend/public/fonts/OFL.txt). See [AI_USAGE.md](AI_USAGE.md) for prebuilt frontend, AI and asset provenance, including direct ChatGPT-assisted GitHub changes and Codex work.
 
-The repository is licensed under the [MIT License](LICENSE). Bundled Barlow font files have their own **SIL Open Font License** in [frontend/public/fonts/OFL.txt](frontend/public/fonts/OFL.txt). Additional asset provenance should be reviewed before public release.
-
-**Submission:** Follow the organizer's official form announced for **Sunday, November 29 after 5 PM IST**; verify the latest official rules, public repository access, demo video length and all final links before submitting by the announced deadline.
+Official submission form: https://forms.cloud.microsoft/r/Xbb9v4Z7eW . Deadline November 29, 2026, 23:59 IST. See [HACKATHON_PLAN.md](HACKATHON_PLAN.md) for the current checklist.
