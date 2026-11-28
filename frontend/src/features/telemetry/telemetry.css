@@ -45,8 +45,6 @@
 .fleet-metrics dd.kafka-reading { font-size: clamp(19px,1.7vw,25px); }
 .kafka-reading::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); margin-right: 8px; vertical-align: middle; }
 .kafka-reading[data-connected=true]::before { background: var(--accent); box-shadow: 0 0 0 4px #7ce1ca12; }
-.feed-status[data-tone=live] i { animation: signal 3.6s ease-out infinite; }
-@keyframes signal { 0%,65%,100% { box-shadow: 0 0 0 0 transparent; } 80% { box-shadow: 0 0 0 3px #7ce1ca30; } }
 .metric-update { animation: update-color .45s ease-out; }
 @keyframes update-color { from { color: var(--accent); } }
 .telemetry-heading { border-top: 1px solid var(--line); }
@@ -59,4 +57,45 @@
  .fleet-metrics > div:nth-child(n+3) { border-top: 1px solid var(--line); }
  .fleet-metrics dt { font-size: 10px; }
  .fleet-metrics dd { margin-top: 4px; }
+}
+
+.telemetry.panel { background: transparent; border: none; overflow: visible; }
+.telemetry .fleet-metrics { gap: 10px; background: transparent; }
+.telemetry .fleet-metrics > div {
+  --metric-color: var(--accent);
+  position: relative; isolation: isolate; overflow: hidden; padding: 12px 16px 13px; border: 1px solid var(--line); border-radius: 10px;
+  background: linear-gradient(110deg, #152437, #111b2b 70%, color-mix(in srgb, var(--metric-color) 9%, #111b2b));
+}
+.fleet-metrics > div:nth-child(2) { --metric-color: var(--violet); }
+.fleet-metrics > div:nth-child(3) { --metric-color: var(--lime); }
+.fleet-metrics > div:nth-child(4) { --metric-color: #96b6eb; }
+.fleet-metrics dt { color: #bdcde0; }
+.fleet-metrics dt svg { color: var(--metric-color); }
+.telemetry-heading { margin-top: 7px; padding: 5px 2px; border: none; align-items: center; }
+.telemetry-heading > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 3px 12px; }
+.telemetry-heading p { margin: 0; }
+.feed-notice { padding: 0 2px 2px; }
+.metric-stream { margin-left: 10px; vertical-align: middle; padding: 3px 6px; border: 1px solid #37594b; border-radius: 4px;
+  color: var(--lime); background: #172b24; font: 10px/1.2 var(--mono); letter-spacing: 0; }
+.feed-status[data-tone=live] { color: var(--lime); background: #192b23; }
+.feed-status[data-tone=warning] { background: #2a241c; border-color: #4e4437; }
+.fleet-metrics dd { letter-spacing: -.02em; }
+.fleet-table tbody tr:hover { background: #16273a; }
+.fleet-evidence { padding: 3px 7px; border-radius: 5px; background: #1c3042; color: #aed9ec; }
+@media(max-width: 680px) {
+  .telemetry .fleet-metrics { gap: 6px; }
+  .telemetry .fleet-metrics > div { padding: 10px 12px; }
+}
+
+/* One instrument strip leaves the vertical space to the map. */
+.telemetry .fleet-metrics { gap: 0; background: #0c1115; border: 1px solid #293232; border-radius: 8px; }
+.telemetry .fleet-metrics > div { background: none; border: 0; border-radius: 0; padding: 11px 16px; }
+.telemetry .fleet-metrics > div + div { border-left: 1px solid #26302f; }
+.telemetry .fleet-metrics dt { color: #a7b6b7; }
+.telemetry .fleet-metrics dd { margin-top: 5px; }
+.kafka-reading[data-connected=true]::before { background: var(--lime); box-shadow: 0 0 8px #00e5a04d; }
+@media(max-width:680px) {
+  .telemetry .fleet-metrics > div { padding: 9px 10px; }
+  .telemetry .fleet-metrics > div:nth-child(3) { border-left: 0; }
+  .telemetry .fleet-metrics > div:nth-child(n+3) { border-top: 1px solid #26302f; }
 }

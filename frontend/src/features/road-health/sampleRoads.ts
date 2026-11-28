@@ -1,8 +1,8 @@
 // Hand-authored UI fixtures for the offline Configure 2026 preview.
 export const conditions = {
-  defect: { label: 'Defect detected', color: '#ff797e' },
+  defect: { label: 'Defect detected', color: '#ff637b' },
   review: { label: 'Under review', color: '#f4bc66' },
-  healthy: { label: 'Healthy', color: '#45dbab' },
+  healthy: { label: 'Healthy', color: '#30dba2' },
 } as const
 
 export type Condition = keyof typeof conditions

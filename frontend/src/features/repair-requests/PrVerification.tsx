@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type RefObject } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
+import { EvidencePipeline } from '../road-evidence/EvidencePipeline'
+import type { Verification } from '../road-evidence/api'
+import { createCompletionObserver } from './verificationCompletion'
+import { VerificationResultDialog } from './VerificationResultDialog'
 import { fetchVerification, retryVerification } from './api'
 import type { SyntheticProfile, VerificationResponse, VerificationStatus } from './api'
 
@@ -39,12 +43,14 @@ export function CompleteWithVerification({ busy, onComplete }: {
   </div>
 }
 
-export function PrVerification({ id }: { id: number }) {
+export function PrVerification({ id, justStartedRun }: { id: number; justStartedRun?: RefObject<string | null> }) {
   const [data, setData] = useState<VerificationResponse | null>(null)
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [retryError, setRetryError] = useState('')
   const [revision, setRevision] = useState(0)
+  const [observeCompletion] = useState(createCompletionObserver)
+  const [completion, setCompletion] = useState<{ runId: string; verdict: Verification } | null>(null)
   useEffect(() => {
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
@@ -52,6 +58,9 @@ export function PrVerification({ id }: { id: number }) {
       try {
         const next = await fetchVerification(id, controller.signal)
         if (!controller.signal.aborted) {
+          const completed = observeCompletion(id, next, justStartedRun?.current)
+          if (completed) setCompletion(completed)
+          if (justStartedRun && next.run?.runId === justStartedRun.current && next.status !== 'unavailable') justStartedRun.current = null
           setData(next)
           setError(false)
         }
@@ -66,7 +75,7 @@ export function PrVerification({ id }: { id: number }) {
     }
     void poll()
     return () => { controller.abort(); clearTimeout(timer) }
-  }, [id, revision])
+  }, [id, revision, justStartedRun, observeCompletion])
 
   async function retry() {
     setBusy(true)
@@ -83,6 +92,9 @@ export function PrVerification({ id }: { id: number }) {
   const result = data?.evidence
   const verdict = result?.verification
   const status = data?.status
+  const before = verdict?.before ?? result?.before?.metrics
+  const after = verdict?.after ?? result?.after?.metrics
+  const scale = Math.max(before?.mean_vibration_rms_g ?? 0, after?.mean_vibration_rms_g ?? 0)
   const retryable = status === 'queued' || status === 'publish_failed' || status === 'awaiting_retry'
   return <section className="pr-ci-result" aria-label={'Synthetic CI for repair PR ' + id}>
     <header><Activity size={17} aria-hidden="true"/><h3>PR-linked Road CI</h3><span>PR #{id}</span></header>
@@ -94,11 +106,14 @@ export function PrVerification({ id }: { id: number }) {
     {run && <>
       <p className="pr-ci-id">Run ID: {run.runId}</p>
       <p className="pr-description">Scenario: {profiles[run.profile]} · {new Date(run.startedAt).toLocaleString()}</p>
+      {status !== 'unavailable' && <EvidencePipeline evidence={result}/>}
     </>}
     {data?.kafka && !data.kafka.connected && <p className="pr-description">Assessment consumer disconnected. Stored results, if present, are shown.</p>}
     {result && <div className="pr-ci-metrics">
-      <div><span>Before mean</span><strong>{(verdict?.before ?? result.before?.metrics)?.mean_vibration_rms_g ?? '—'} <small>g RMS</small></strong></div>
-      <div><span>After mean</span><strong>{(verdict?.after ?? result.after?.metrics)?.mean_vibration_rms_g ?? '—'} <small>g RMS</small></strong></div>
+      {[{ name: 'Before mean', metrics: before }, { name: 'After mean', metrics: after }].map(({ name, metrics }) =>
+        <div key={name}><span>{name}</span><strong>{metrics?.mean_vibration_rms_g ?? '—'} <small>g RMS</small></strong>
+          {metrics && <span className="mean-track" aria-hidden="true"><i style={{ transform: 'scaleX(' + (scale ? metrics.mean_vibration_rms_g / scale : 0) + ')' }}/></span>}
+        </div>)}
       <div><span>Reduction</span><strong>{verdict?.reduction_percent != null ? verdict.reduction_percent + '%' : '—'}</strong></div>
     </div>}
     {verdict && <details className="pr-history">
@@ -112,5 +127,6 @@ export function PrVerification({ id }: { id: number }) {
     {retryable && <button className="pr-secondary" disabled={busy} onClick={() => void retry()}><RefreshCw size={14}/> {busy ? 'Retrying…' : 'Retry same synthetic run'}</button>}
     {retryError && <p className="pr-feedback" role="alert">{retryError}</p>}
     <p className="pr-description">Synthetic measurements only. A Kafka acknowledgement is not a passing CI result.</p>
+    {completion && <VerificationResultDialog id={id} {...completion} onClose={() => setCompletion(null)}/>}
   </section>
 }

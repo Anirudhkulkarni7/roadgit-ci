@@ -25,6 +25,7 @@ export interface Proposal {
 
 type DemoStatus = 'Proposed' | 'Approved' | 'Completed'
 interface SavedProposal extends Proposal {
+  verificationRun?: VerificationRun
   id: number
   status: DemoStatus
   createdAt: string
@@ -35,7 +36,7 @@ interface SavedProposal extends Proposal {
 const endpoint = '/api/repair-prs'
 const historyText = { Proposed: 'Demo proposal created.', Approved: 'Demo proposal approved.', Completed: 'Demo work marked completed.' }
 
-function asRequest(item: SavedProposal): RepairRequest {
+function asRequest(item: SavedProposal): RepairRequest & Pick<SavedProposal, 'verificationRun'> {
   return { ...item, activity: item.history.map(entry => ({ date: entry.at, text: historyText[entry.status] })) }
 }
 

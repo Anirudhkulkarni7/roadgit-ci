@@ -138,3 +138,17 @@
   .ci-overview-card { padding: 8px; }
   .ci-overview-label { font-size: 10px; }
 }
+
+.ci-screen .kicker, .ci-heading > .ci-sample svg { color: var(--violet); }
+.ci-screen .view-switch [aria-pressed=true] { color: #d9d2ff; background: #29263e; box-shadow: inset 0 0 0 1px #484361; }
+.ci-screen [data-outcome=passed] { --ci-tone: var(--lime); }
+.ci-screen [data-outcome=failed] { --ci-tone: var(--coral); }
+.ci-screen [data-outcome=insufficient] { --ci-tone: var(--amber); }
+.ci-screen .ci-run-button[aria-pressed=true] { background: linear-gradient(105deg, #292941, #192434); box-shadow: inset 3px 0 var(--violet); }
+.ci-overview-card strong { font: 600 30px/1 var(--display); }
+.ci-result-line { border-radius: 6px; padding: 5px 10px; }
+.ci-result-line strong { font: 600 17px/1.2 var(--display); }
+.ci-stage-node { box-shadow: 0 0 0 3px color-mix(in srgb, var(--node) 6%, transparent); }
+.ci-screen > .pr-ci-result { gap: 14px; padding: clamp(15px, 2vw, 30px); }
+.ci-screen > .pr-ci-result .pr-ci-status { font-size: clamp(22px, 2.5vw, 34px); }
+.ci-screen > .pr-ci-result .pr-secondary { justify-self: start; }

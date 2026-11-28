@@ -1,23 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 420" width="800" height="420">
   <defs>
-    <!-- Fixed block plans, drawn in several orientations for the illustrative district. -->
-    <pattern id="blocks" width="88" height="70" patternUnits="userSpaceOnUse">
-      <rect width="88" height="70" fill="#1c2b3b"/>
-      <path d="M0 0h88v70M0 37h88M54 0v70" fill="none" stroke="#445366" stroke-width="2.8"/>
-      <g fill="#2d3e50" stroke="#415264" stroke-width=".7">
-        <path d="M5 5h20v11H16v12H5z"/><path d="M30 4h18v25H31z"/>
-        <path d="M60 6h19v10H65v13h-5z"/><rect x="70" y="21" width="11" height="9"/>
-        <path d="M5 43h14v20H5zM24 43h20v8h-9v12H24zM60 42h20v20H68V51h-8z"/>
+    <!-- Fine local streets follow different bearings in each district. -->
+    <pattern id="blocks" width="95" height="73" patternUnits="userSpaceOnUse">
+      <rect width="95" height="73" fill="#111517"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M-4 5 19 8 53 4 99 6 M-3 39 18 39 39 33 72 36 98 32 M14-4 19 8 18 39 25 76 M53-4 53 19 58 34 54 53 58 76 M81-2 76 17 76 39 82 73" stroke="#2b3132" stroke-width=".85"/>
+        <path d="m-2 57 24-2 32-2 25 3 18-4 M1 23l17-1 15 1 21-4 22-2 22 3 M35 5l-2 18 6 10-3 21 4 20 M68 5l-5 14 3 16 M85 57l6 8" stroke="#24292a" stroke-width=".65"/>
       </g>
-      <path d="M9 8h12M34 7h11M8 46h8M72 45h6" stroke="#4e5d6f" opacity=".65"/>
-      <path d="M2 33h47m9 32h22" stroke="#243847" stroke-width="2"/>
+      <path d="m26 12 6-1-2 6h-5zm17 29 7-1-1 7-7 1zm38-17 8-1-1 5h-6z" fill="#191e20"/>
     </pattern>
-    <pattern id="west" width="88" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(-22) scale(.84)"><rect width="88" height="70" fill="url(#blocks)"/></pattern>
-    <pattern id="south" width="88" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(29) scale(.88)"><rect width="88" height="70" fill="url(#blocks)"/></pattern>
-    <pattern id="east" width="88" height="70" patternUnits="userSpaceOnUse" patternTransform="rotate(-54) scale(.76)"><rect width="88" height="70" fill="url(#blocks)"/></pattern>
-    <pattern id="trees" width="19" height="18" patternUnits="userSpaceOnUse">
-      <rect width="19" height="18" fill="#1c3939"/><circle cx="4" cy="6" r="2.9" fill="#284844"/><circle cx="15" cy="14" r="2.4" fill="#24413e"/>
-    </pattern>
+    <pattern id="west" width="95" height="73" patternUnits="userSpaceOnUse" patternTransform="rotate(-24) scale(.8)"><rect width="95" height="73" fill="url(#blocks)"/></pattern>
+    <pattern id="south" width="95" height="73" patternUnits="userSpaceOnUse" patternTransform="rotate(27) scale(.72)"><rect width="95" height="73" fill="url(#blocks)"/></pattern>
+    <pattern id="east" width="95" height="73" patternUnits="userSpaceOnUse" patternTransform="rotate(-48) scale(.7)"><rect width="95" height="73" fill="url(#blocks)"/></pattern>
+    <pattern id="trees" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#141c19"/><circle cx="2" cy="3" r=".6" fill="#303e36"/></pattern>
     <path id="river" d="M649 -42 C629 15 688 45 678 93 C672 132 679 156 711 186 S775 236 742 278 S664 311 655 354 S671 412 634 460"/>
     <path id="main" d="M-30 386 93 325 174 307 249 286 317 264 369 235 Q375 232 381 228 L439 190 Q446 186 451 177 L481 125 520 68 570 -26
       M-25 225 84 178 143 159 191 140 267 106 Q277 101 288 102 L327 103 418 106 474 82 586 63 808 5
@@ -42,7 +37,7 @@
   <path d="M-10 180 216 222 395 345 510 430H-10z" fill="url(#south)"/>
   <path d="M305 -12 573 -12 481 125 439 190 316 264 279 178 245 115z" fill="url(#south)"/>
   <path d="M571 -10 802 -10 802 421 500 421 394 346 316 264 439 190 481 125z" fill="url(#east)"/>
-  <g fill="url(#trees)" stroke="#35524d" stroke-width="2">
+  <g fill="url(#trees)" stroke="#2a3430" stroke-width=".8">
     <path d="m25 313 44-56 56-20 49 29-17 33-58 17-44 18z"/>
     <path d="M348 37 385 25 406 53 385 69 369 66z"/>
     <path d="m556 84 33-12 42-10-34 39-21-4z"/>
@@ -50,18 +45,14 @@
     <path d="m460 304 26-26 13 12-18 13-9 13z"/>
     <path d="M694 340q40-42 67-40l37 10 6 17-12 17-53-10-48 25z"/>
   </g>
-  <g clip-path="url(#park)" fill="none" stroke="#506358" stroke-width="1.5">
+  <g clip-path="url(#park)" fill="none" stroke="#354239" stroke-width=".75">
     <path d="M23 328q40-51 96-59l41-23M72 250l27 24q-5 27 24 39M51 314l68-24 40-21"/>
   </g>
-  <use href="#secondary" fill="none" stroke="#132230" stroke-width="8"/>
-  <use href="#secondary" fill="none" stroke="#4a5868" stroke-width="4"/>
-  <use href="#river" fill="none" stroke="#233e40" stroke-width="69"/>
-  <use href="#river" fill="none" stroke="#456268" stroke-width="53"/>
-  <use href="#river" fill="none" stroke="#193c52" stroke-width="49"/>
-  <use href="#river" fill="none" stroke="#21465a" stroke-width="32" opacity=".9"/>
-  <path d="M648-20q-4 33 13 61m20 92q2 24 24 44m32 90q-5 14-21 24m-61 80q-3 18-8 33" fill="none" stroke="#346074" stroke-width="1.4"/>
-  <use href="#main" fill="none" stroke="#142434" stroke-width="11" stroke-linejoin="round"/>
-  <use href="#main" fill="none" stroke="#64707b" stroke-width="6.4" stroke-linejoin="round"/>
-  <use href="#main" fill="none" stroke="#344150" stroke-width="3.8" stroke-linejoin="round"/>
-  <path d="M-20 29 127 14 223 21Q268 23 314-4M783-10q-68 124 18 207" fill="none" stroke="#67707b" stroke-width="3" stroke-dasharray="4 3"/>
+  <use href="#secondary" fill="none" stroke="#343b3c" stroke-width="1.4"/>
+  <use href="#river" fill="none" stroke="#303c3c" stroke-width="53"/>
+  <use href="#river" fill="none" stroke="#0b1113" stroke-width="51"/>
+  <use href="#river" fill="none" stroke="#172226" stroke-width="39" stroke-opacity=".5"/>
+  <use href="#main" fill="none" stroke="#474d4e" stroke-width="3.2" stroke-linejoin="round"/>
+  <use href="#main" fill="none" stroke="#222728" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M-20 29 127 14 223 21Q268 23 314-4M783-10q-68 124 18 207" fill="none" stroke="#3f4546" stroke-width="1" stroke-dasharray="4 3"/>
 </svg>

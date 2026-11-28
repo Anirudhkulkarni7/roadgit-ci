@@ -1,30 +1,49 @@
 .workspace { min-height: 100dvh; }
-.masthead { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 66px; padding: 0 var(--gutter); background: #10191ef5; border-bottom: 1px solid var(--line); }
-.road-brand, .product-nav, .product-nav a, .mast-team { display: inline-flex; align-items: center; }
-.road-brand { gap: 9px; color: var(--ink); text-decoration: none; }
-.road-brand strong { font: 600 29px/1 var(--display); letter-spacing: -.055em; }
-.road-brand b { align-self: center; padding: 2px 5px; border: 1px solid #5a6950; border-radius: 4px; color: var(--lime); font: 600 12px var(--mono); }
-.product-nav { align-self: stretch; gap: 10px; }
-.product-nav a { align-self: stretch; position: relative; padding: 0 13px; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 570; text-decoration: none; transition: color .16s, background .16s; }
-.product-nav a:hover, .product-nav a[aria-current] { color: var(--ink); background: linear-gradient(0deg,#dcf68c0b,transparent 70%); }
-.product-nav a::after { content: ''; position: absolute; inset: auto 12px 0; height: 2px; background: var(--lime); transform: scaleX(0); transition: transform .22s ease; }
-.product-nav a[aria-current]::after { transform: scaleX(1); }
-.product-nav a[aria-current] svg { color: var(--lime); }
-.mast-team { gap: 8px; color: var(--ink); font-size: 12px; font-weight: 600; }
-.mast-team svg { color: var(--accent); }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 8px var(--gutter); background: #090d10; border-bottom: 1px solid var(--line); }
+.road-brand, .brand-lockup > span, .product-nav, .product-nav a, .mast-team { display: inline-flex; align-items: center; }
+.road-brand { gap: 10px; color: var(--ink); text-decoration: none; }
+.brand-lockup { display: grid; gap: 3px; }
+.brand-lockup > span { gap: 5px; }
+.brand-lockup small { color: var(--muted); font: 9px/1 var(--mono); }
+.road-brand strong { font: 600 25px/.95 var(--display); letter-spacing: -.045em; }
+.road-brand b { padding: 2px 4px; border: 1px solid #49633e; border-radius: 4px; color: var(--lime); font: 600 11px var(--mono); }
+.product-nav { gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: #0b1012; }
+.product-nav a { padding: 9px 14px; border-radius: 6px; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; text-decoration: none; }
+.product-nav a:hover { background: #141d20; color: var(--ink); }
+.product-nav a[aria-current] { color: #cff7ff; background: #142323; box-shadow: inset 0 0 0 1px #2e4544; }
+.product-nav a[aria-current] svg { color: var(--accent); }
+.mast-team { gap: 9px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.mast-team svg { color: var(--violet); }
 .mast-team small { display: block; font: 10px var(--mono); color: var(--muted); }
-.workspace main { max-width: 1610px; margin: auto; padding: 24px var(--gutter) 32px; }
+.workspace main { width: 100%; max-width: 2048px; margin-inline: auto; padding: 18px var(--gutter); }
 .workspace main:focus { outline: none; }
 .skip-link { position: absolute; left: 10px; top: -100px; padding: 10px; z-index: 8; background: var(--lime); color: #142019; }
 .skip-link:focus { top: 4px; }
-@media(max-width: 830px) { .mast-team { display: none; } }
-@media(max-width: 650px) {
-  .masthead { flex-wrap: wrap; gap: 2px; padding-top: 10px; }
-  .road-brand img { width: 27px; height: 27px; }
-  .road-brand strong { font-size: 24px; }
-  .product-nav { width: 100%; justify-content: space-between; gap: 2px; }
-  .product-nav a { min-height: 42px; padding: 0 3px; gap: 5px; font-size: 11px; }
-  .product-nav a::after { inset-inline: 0; }
+
+/* Keep the route header and controls in view while long inspectors scroll independently. */
+@media (min-width: 1100px) and (min-height: 650px) {
+  .workspace { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .workspace main { min-height: 0; overflow: auto; }
+  .workspace main > div:not([hidden]), .workspace .health-screen { height: 100%; }
+  .workspace :is(.health-screen, .pr-screen, .ci-screen) { display: flex; flex-direction: column; gap: 12px; }
+  .workspace :is(.health-screen, .pr-screen, .ci-screen) > * { flex: none; }
+  .workspace :is(.intelligence-split, .directory-workspace, .pr-columns, .ci-columns, .fleet-table-wrap) {
+    flex: 1 0 220px; min-height: 0; align-items: stretch;
+  }
+  .workspace :is(.map-insights, .directory-workspace, .pr-queue, .pr-details, .ci-list, .ci-inspector, .fleet-table-wrap) { overflow: auto; }
+  .workspace .ci-screen > :is(.road-evidence, .pr-ci-result) { flex: 0 1 auto; overflow: auto; }
+  .workspace :is(.pr-queue .pr-panel-head, .ci-list .ci-section-head, .pr-details .pr-panel-head, .fleet-table thead) {
+    position: sticky; top: 0; z-index: 1; background: #101619;
+  }
+  .workspace .directory-workspace { align-items: start; align-content: start; }
+}
+@media (max-width: 830px) { .mast-team { display: none; } }
+@media (max-width: 650px) {
+  .masthead { flex-wrap: wrap; gap: 9px; padding-block: 10px 7px; }
+  .road-brand img { width: 29px; height: 29px; }
+  .road-brand strong { font-size: 23px; }
+  .product-nav { width: 100%; gap: 1px; }
+  .product-nav a { justify-content: center; flex: 1 auto; min-height: 39px; padding: 4px 2px; gap: 4px; font-size: 10.5px; }
   .product-nav svg { width: 13px; }
   .workspace main { padding-top: 16px; }
 }

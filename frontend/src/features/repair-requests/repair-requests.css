@@ -215,3 +215,33 @@
 .ci-screen .pr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .ci-screen .pr-actions a { text-decoration: none; }
 @media (max-width: 430px) { .pr-ci-metrics { grid-template-columns: 1fr; } }
+
+.pr-screen .pr-hero { background: linear-gradient(105deg, #121e31, #1b2a40 70%, #182c3c); border-color: var(--line); }
+.pr-context { color: #b2d5e8; }
+.pr-screen [data-status=Conflict] { --pr-color: var(--coral); }
+.pr-screen [data-status=Approved] { --pr-color: var(--lime); }
+.pr-screen [data-status=Completed] { --pr-color: var(--violet); }
+.pr-screen .pr-sources button[aria-pressed=true] { color: #c5f0ff; }
+.pr-screen .pr-sources button:not([aria-pressed=true]) { background: transparent; }
+.pr-columns { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.pr-details { background: linear-gradient(145deg, #17263a, var(--panel) 48%); }
+.pr-detail-id, .pr-number { color: var(--accent); }
+.pr-screen .pr-row[aria-pressed=true] { background: linear-gradient(90deg, #193246, #142031); }
+.pr-row-icon { border-radius: 8px; }
+.pr-screen .pr-conflict { border-color: #764351; border-left: 3px solid var(--coral); background: linear-gradient(110deg, #382433, #261e2c); }
+.pr-conflict .pr-conflict-label { color: #ffabc0; }
+.pr-screen .pr-dialog { width: min(520px, calc(100% - 24px)); background: #101b2a; border-color: #405773; }
+.pr-dialog-head, .pr-dialog-footer { background: #152234; }
+.pr-dialog-icon { color: var(--accent); background: #1b3549; }
+.pr-dialog-footer { position: sticky; bottom: 0; }
+.pr-form-fields :is(select,input,textarea):focus { border-color: var(--accent); }
+.pr-history summary { padding: 5px 0; color: #bbd3e6; }
+.pr-ci-result { align-content: start; background: linear-gradient(120deg, #1d223b, var(--panel) 60%); border-top: 2px solid #6b64ab; }
+.pr-ci-result .pr-ci-status { width: fit-content; padding: 5px 10px; border-radius: 5px; border: 1px solid currentColor; font: 600 18px var(--display); }
+.pr-ci-result .pr-ci-metrics strong { font: 600 clamp(21px, 2vw, 32px) var(--display); }
+.pr-ci-result .pr-ci-metrics div { background: #0f1928; align-content: start; }
+.pr-ci-result .mean-track { margin: 0; }
+.pr-ci-result .pr-ci-metrics div:nth-child(2) .mean-track i { background: var(--accent); }
+.ci-screen .pr-actions { padding: 0; }
+@media(max-width:1050px) { .pr-columns { grid-template-columns: minmax(0, 1fr); } }
+

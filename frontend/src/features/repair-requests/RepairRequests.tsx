@@ -27,6 +27,7 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
   const details = useRef<HTMLElement>(null)
+  const justStartedRun = useRef<string | null>(null)
   const queue = illustrative ? requests : saved
   const items = queue.filter(item => !filter || item.status === filter)
   const selectedSaved = requestId !== undefined ? items.find(item => item.id === requestId) :
@@ -62,6 +63,7 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
     setActionError('')
     try {
       const next = await advanceRepair(selectedSaved.id, action, profile)
+      if (action === 'complete') justStartedRun.current = next.verificationRun?.runId ?? null
       setSaved(rows => rows.map(item => item.id === next.id ? next : item))
       setFilter(null)
     } catch (error) {
@@ -80,6 +82,7 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
   }
 
   function inspect(item: RepairRequest) {
+    if (item.id !== selected?.id) justStartedRun.current = null
     setActionError('')
     if (illustrative) setSample(item)
     else onSelectSaved(item.id)
@@ -101,6 +104,7 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
     <div className="pr-sources view-switch" role="group" aria-label="Request source">
       {[{ label: 'Saved demo PRs', samples: false }, { label: 'Illustrative sample PRs', samples: true }].map(({ label, samples }) => <button key={label} className="pr-secondary"
         disabled={busy} aria-pressed={illustrative === samples} onClick={() => {
+          justStartedRun.current = null
           showIllustrative(samples); setFilter(null); setActionError('')
         }}>{label}</button>)}
     </div>
@@ -125,7 +129,7 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
               ? <CompleteWithVerification key={selected.id} busy={busy} onComplete={profile => void advance('complete', profile)}/>
               : <button className="pr-primary" disabled={busy} onClick={() => advance('complete')}>Mark demo work completed</button>)}
             {selected.status === 'Completed' && <>
-              <PrVerification key={selected.id} id={selected.id}/>
+              <PrVerification key={selected.id} id={selected.id} justStartedRun={justStartedRun}/>
               {selected.roadId === 'RD-012' && <button className="pr-secondary" onClick={() => onOpenChecks(selected.id)}>Open PR-linked Road CI</button>}
               <button className="pr-secondary" onClick={() => onOpenChecks(selected.roadId)}>View independent road evidence</button>
             </>}

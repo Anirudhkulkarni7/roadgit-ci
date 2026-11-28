@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { ArrowUpRight, GitPullRequest, Workflow } from 'lucide-react'
 import { OutcomeIcon, SampleLabel } from './CiStatus'
 import { RunList } from './RunList'
 import { RunDetails } from './RunDetails'
@@ -33,16 +34,18 @@ export function RoadCiChecks({ roadId = 'RD-012', repairId }: { roadId?: string;
   }
 
   return <div className="ci-screen">
-    <header className="ci-heading"><div><div className="kicker">Surface verification</div><h1 className="page-title">Road CI Checks</h1>
-      <p>Inspect actual PR-linked synthetic verification or independent evidence from Condense.</p></div></header>
-    {repairId !== undefined ? <>
+    <header className="ci-heading"><div><div className="kicker"><Workflow size={13}/>Surface verification</div><h1 className="page-title">Road CI Checks</h1>
+      <p>Inspect PR-linked synthetic verification or independent evidence from Condense.</p></div>
       <div className="pr-actions">
-        <a className="pr-secondary" href={'#repairs/' + repairId}>Back to repair PR #{repairId}</a>
-        <a className="pr-secondary" href="#checks/RD-012">Independent road evidence</a>
+        <a className="pr-secondary" href={repairId !== undefined ? '#repairs/' + repairId : '#repairs/RD-012'}>
+          <GitPullRequest size={14}/>{repairId !== undefined ? 'Back to repair PR #' + repairId : 'Saved repair PRs'}<ArrowUpRight size={13}/>
+        </a>
+        {repairId !== undefined && <a className="pr-secondary" href="#checks/RD-012">Independent road evidence</a>}
       </div>
+    </header>
+    {repairId !== undefined ? <>
       <PrVerification key={repairId} id={repairId}/>
     </> : <>
-    <div className="pr-actions"><a className="pr-secondary" href="#repairs/RD-012">Open saved repair PRs for linked checks</a></div>
     <div className="view-switch" role="group" aria-label="Verification source">
       <button aria-pressed={!samples} onClick={() => setSamples(false)}>Independent Condense evidence</button>
       <button aria-pressed={samples} onClick={() => setSamples(true)}>Illustrative runs</button>
@@ -54,7 +57,7 @@ export function RoadCiChecks({ roadId = 'RD-012', repairId }: { roadId?: string;
     </section>
     <div className="ci-columns">
       <RunList selected={selected} onSelect={inspect}/>
-      <section ref={inspector} id="ci-inspector" className="panel ci-inspector" tabIndex={-1}
+      <section ref={inspector} id="ci-inspector" className="panel ci-inspector" tabIndex={0}
         aria-label={'Static sample data for verification run ' + selected.id}>
         <RunDetails key={selected.id} run={selected}/>
       </section>

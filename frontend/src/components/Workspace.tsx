@@ -26,7 +26,7 @@ export function Workspace({ view, children }: { view: View; children: ReactNode 
     <header className="masthead">
       <a className="road-brand" href="#overview" aria-label="ROAD.GIT CI home">
         <img src="/favicon.svg" width="35" height="35" alt=""/>
-        <strong>ROAD.GIT</strong><b>CI</b>
+        <span className="brand-lockup"><span><strong>ROAD.GIT</strong><b>CI</b></span><small>Mobility command center</small></span>
       </a>
       <nav className="product-nav" aria-label="Workspace">
         {views.map(id => {

@@ -1,6 +1,8 @@
 import { useId } from 'react'
 import { Activity } from 'lucide-react'
 import { useRoadEvidence } from './useRoadEvidence'
+import { useEvidenceReveal } from './useEvidenceReveal'
+import { EvidencePipeline } from './EvidencePipeline'
 import type { Assessment, RoadEvidence, SourceOffset } from './api'
 import './road-evidence.css'
 
@@ -48,29 +50,40 @@ function Provenance({ road }: { road: RoadEvidence }) {
   </details>
 }
 
-export function CondenseRoadEvidence({ roadId, title = 'Condense Road Evidence', showCriteria = false }: { roadId: string; title?: string; showCriteria?: boolean }) {
-  const response = useRoadEvidence(roadId)
+type PanelProps = { roadId: string; title?: string; showCriteria?: boolean }
+
+export function CondenseRoadEvidence(props: PanelProps) {
+  const response = useRoadEvidence(props.roadId)
+  return <RoadEvidencePanel {...props} response={response}/>
+}
+
+export function RoadEvidencePanel({ roadId, response, title = 'Condense Road Evidence', showCriteria = false }:
+  PanelProps & { response: ReturnType<typeof useRoadEvidence> }) {
   const headingId = useId()
   const kafka = response.status === 'loading' ? undefined : response.kafka
   const road = response.status === 'ready' ? response.road : null
   const hasEvents = road && (road.before || road.after || road.verification)
   const verification = road?.verification
+  const reveal = useEvidenceReveal(roadId, response.status === 'ready' || response.status === 'missing',
+    verification?.verification_id ?? road?.after?.assessment_id ?? road?.before?.assessment_id)
   // Each phase mean uses the same zero baseline and scale.
   const ceiling = Math.max(road?.before?.metrics.mean_vibration_rms_g ?? 0, road?.after?.metrics.mean_vibration_rms_g ?? 0)
   const connection = kafka ? (kafka.connected ? 'Kafka connected' : 'Kafka disconnected') :
     response.status === 'loading' ? 'Checking Kafka' : 'Kafka status unknown'
 
-  return <section className="panel road-evidence" aria-labelledby={headingId}>
+  return <section ref={reveal} className="panel road-evidence" aria-labelledby={headingId}>
     <header className="evidence-heading">
       <div><Activity size={18} aria-hidden="true"/><h2 id={headingId}>{title}</h2><span className="evidence-road">{roadId}</span></div>
       <span className="feed-status" data-tone={kafka ? (kafka.connected ? 'live' : 'warning') : 'pending'} role="status">
         <i aria-hidden="true"/>{connection}
       </span>
+      <p className="evidence-disclosure">Synthetic sensor evidence processed by Condense. This does not verify a physical road repair.</p>
     </header>
     {kafka && !kafka.connected && <p className="evidence-notice">
       Consumer state · {readable(kafka.state)}{kafka.error && ' · ' + readable(kafka.error)}.
       {hasEvents && ' Showing stored Condense events.'}
     </p>}
+    {showCriteria && (response.status === 'ready' || response.status === 'missing') && <EvidencePipeline evidence={road}/>}
     {road && hasEvents ? <>
       <div className="evidence-grid">
         <PhaseReading label="Before" event={road.before} ceiling={ceiling}/>
@@ -97,6 +110,5 @@ export function CondenseRoadEvidence({ roadId, title = 'Condense Road Evidence',
       {response.status === 'loading' ? 'Loading road evidence…' : response.status === 'unavailable' ?
         'Road evidence is unavailable. Retrying automatically.' : 'No Condense evidence stored for this road.'}
     </p>}
-    <footer>Synthetic sensor evidence processed by Condense. This does not verify a physical road repair.</footer>
   </section>
 }
