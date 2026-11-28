@@ -1,39 +1,56 @@
-# CURRENT STATUS — November 28, 2026 (supersedes historical entries below)
+# CURRENT STATUS — November 29, 2026 (supersedes historical entries below)
 
-> **This is the current execution plan.** Older entries in this file are timestamped planning/history notes; some describe features as pending or not yet implemented at that earlier time. See [README.md](README.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for the actual current system.
+> Current execution plan. The historical notes below preserve the actual development decisions; old pending items, form references and schedule estimates are superseded by this section. README and ARCHITECTURE describe the current system.
 
-## Implemented and manually verified
+## Completed build milestones
 
-- [x] FleetGuard Labs team, assigned workspace and Kafka prefix `fleetguard-labs_`.
-- [x] Four Kafka topics: `fleetguard-labs_raw-events`, `fleetguard-labs_road-signals`, `fleetguard-labs_surface-readings`, `fleetguard-labs_road-assessments`.
-- [x] Three deployed Condense connectors: vehicle simulator, Road Signals processor, Surface Evidence processor.
-- [x] Five simulated trucks through Kafka → Condense → Kafka → Node.js → React, with live SSE updates.
-- [x] RD-012 synthetic surface demo: 12 before + 12 after readings, three simulated vehicle IDs, and actual Condense output of before/after assessments and `road_ci_verification`.
-- [x] Verified synthetic comparison: before 0.335 g RMS, after 0.0658 g RMS, 80.36% reduction, verdict `passed`. No physical repair or pothole confirmed.
-- [x] Persistent backend evidence snapshot; REST access; separate assessment Kafka consumer.
-- [x] Persistent demo Repair PR workflow with validation, conflict detection, status transitions and history; separate illustrative PR list.
-- [x] Redesigned responsive React UI with four illustrative mapped roads, live truck telemetry, RD-012 evidence, demo Repair PR and independently generated CI navigation.
-- [x] Participant reported passing backend tests (14 for latest repair feature), React lint/build and key browser checks.
-- [x] Working source backups and local app code pushed to GitHub.
-- [x] Current README and architecture / AI disclosure updated for actual project scope.
+- [x] Assigned FleetGuard Labs workspace, four team-prefixed topics and three deployed connectors.
+- [x] Simulated five-truck telemetry through Condense and Kafka to Node/React.
+- [x] Independent RD-012 synthetic surface assessment (0.335 → 0.0658 g RMS, 80.36%, passed).
+- [x] Persisted demo repair proposals, same-road work-window conflict validation, approval, completion and history.
+- [x] Mission 5B: PR-linked verification with unique run IDs, surface processor v1.1.0 on the existing connector, one replica. Live passed, failed and insufficient-evidence scenarios verified; independent evidence preserved.
+- [x] Run isolation and backend restart persistence verified.
+- [x] Automatic SSE recovery and REST fallback validated live; stable checkpoint f6d0545.
+- [x] Command-center UI refinement; new map, connected CI stages and passing verification dialog verified visually. Source checkpoint 0dc727c on feature/command-center-ui.
+- [x] Final participant-reported automated regression run: 24 backend + 5 Condense + 4 frontend tests, all 33 passed, frontend lint/build passed, clean synchronized working tree.
+- [x] Targeted tracked-file, sensitive filename history and current Kafka password scan passed. Frontend and backend production dependency audits reported zero; two moderate development-only warnings remain.
 
-## Fixed remaining work — do not continually expand scope
+No more feature expansion or redesign. Retain honest scope: four illustrative roads; only RD-012 has synthetic surface evidence. Five GPS trucks and three synthetic surface IDs are separate. Both simulated measurement phases are generated at completion. No physical repair verification or real GitHub PR integration. Processor state is in memory; no exactly-once or guaranteed restart recovery.
 
-1. **Mission 5A — Documentation/security readiness:** Update README, diagrams, AI/reuse disclosure and inspect tracked files; explicitly request rotation of Kafka credential exposed in a development screenshot. **Current active task.**
-2. **Mission 5B — Optional final target before feature freeze:** Build a minimal **repeatable, PR-linked synthetic verification** through Condense with unique run IDs **only if engineering time and temporary infrastructure permit**. The existing independent CI result must never be relabeled as PR-triggered. Do not begin a new broad feature or claim this automation exists already. Stop if it jeopardizes the deadline.
-3. **Mission 5C — Hard test and feature freeze:** Verify end-to-end simulator → Condense → backend → React, evidence comparison, demo PR status/history, mobile UI, outages and restart behavior. Protect the previously working pipeline.
-4. **Mission 5D — Demo/video and official submission:** Capture Condense logs, actual processed Kafka output and React journey; state synthetic limitations clearly; record and share a video within the rulebook's five-minute limit; audit access/secrets, make repository public **only when ready**, obtain official submission form, verify every link, submit and save receipt.
+## Official submission announcement (Nov 28, 23:30 IST)
 
-## Scope boundaries and current limitations
+Abhishek posted the following requirements in Discord; submissions opened earlier than previously expected.
 
-- The **five vehicles** are simulator-generated and **not** five roads.
-- The **four map roads** are illustrative. **RD-012** alone has processed synthetic surface evidence.
-- The synthetic surface data does not originate from the simulator's truck GPS/speed stream.
-- **Repair PR completion does not currently trigger Condense CI.** Synthetic CI was computed independently.
-- Condense processing is real, but the underlying measurements and claimed conditions are synthetic/illustrative; no physical repair verification or geospatial pothole detection.
-- Processor state is in memory; dataset has fixed sample IDs; Kafka retention is short and organizer-managed.
-- The organizer will provide the official submission form **Sunday November 29 after 5 PM IST**, according to the participant's latest statement. The submission deadline remains **November 29 at 11:59 PM IST** unless organizers announce otherwise.
-- Do not treat the local unauthenticated Repair PR API as a production service.
+- **Official Microsoft Forms:** https://forms.cloud.microsoft/r/Xbb9v4Z7eW
+- **Deadline:** Sunday November 29, 2026, 23:59 IST; form-recorded response time counts.
+- **Internal target:** before 20:00 IST on November 29.
+- Team leader submits for the entire team, including every member's name, email and phone.
+- Short project description and actual Condense usage.
+- Demo video up to five minutes (unlisted YouTube is acceptable).
+- Public GitHub repo with permissive open-source license and full commit SHA.
+- Link to **FleetGuard Labs.zip** containing architecture diagram and actual Condense pipeline image, with Anyone with the link sharing.
+- Secure instructions for how the jury accesses the Condense pipeline; no passwords in the form.
+- Open all links in an incognito window; remove secrets from code.
+- Resubmission before the deadline is allowed; the latest complete submission counts.
+- Ask questions in general-queries and technical questions in condense-help.
+
+Latest technical guidance: cloned data belongs in /home/condense/workspace; Docker image names must be plain names, not URLs. Existing processors were manually uploaded and published with plain image names. No additional connectors or topics are needed.
+
+## Remaining tasks in order
+
+- [ ] Confirm final result-dialog dismissal and no repeat on historical reload; final narrow layout review as necessary.
+- [ ] Verify clean dependency install and reproducible setup; do not run a second backend with the same consumer groups.
+- [ ] Review updated README, ARCHITECTURE and AI_USAGE; verify license and asset provenance, package metadata, final secret clearance. Prior exposed credential remediation is not confirmed; targeted scans alone are not clearance.
+- [ ] Merge the accepted feature branch to main preserving history; obtain final source SHA and freeze development.
+- [ ] Verify three running Condense connectors and actual Kafka input/output; arrange organizer-approved jury access, keep credentials private.
+- [ ] Produce actual architecture diagram and pipeline screenshot; ZIP them as FleetGuard Labs.zip; share and verify access.
+- [ ] Script and record <=5-minute video showing mobility problem, actual input events, running Condense pipeline, transformed output and frontend repair/CI journey. Explain synthetic limitations. Update actual narration/editing AI disclosures.
+- [ ] Verify public repository, license, final SHA, video, ZIP and jury access; make public only after security clearance.
+- [ ] Submit Microsoft Form before internal target and save receipt/ID/timestamp. Do not change submitted behavior after deadline.
+
+## Judging focus
+
+Official Rules V1.1 Section 12: Condense 30%, mobility relevance 25%, technical completeness 20%, innovation 15%, presentation 10%. Eligibility, completeness, pipeline execution and judge access are checked before scoring. Demonstrate real processing, useful repair lifecycle, repeatability and honest limitations; do not claim guaranteed marks.
 
 ---
 
