@@ -1,4 +1,18 @@
 import type { RepairRequest } from './fixtures'
+import type { RoadEvidence } from '../road-evidence/api'
+
+export type SyntheticProfile = 'improved' | 'unimproved' | 'low_baseline'
+export type VerificationRun = {
+  runId: string; repairPrId: number; roadId: string; startedAt: string;
+  profile: SyntheticProfile; publication: 'queued' | 'published' | 'publish_failed';
+}
+export type VerificationStatus = 'not_started' | 'unsupported' | 'queued' | 'publishing' | 'running' | 'awaiting_retry' | 'publish_failed' | 'unavailable' | 'passed' | 'failed' | 'insufficient_evidence'
+export interface VerificationResponse {
+  status: VerificationStatus
+  run: VerificationRun | null
+  evidence: (RoadEvidence & { run_id: string; repair_pr_id: number }) | null
+  kafka: { connected: boolean; state: string; error: string | null } | null
+}
 
 export interface Proposal {
   roadId: string
@@ -44,6 +58,19 @@ export async function createRepair(draft: Proposal) {
   }))
 }
 
-export async function advanceRepair(id: number, action: 'approve' | 'complete') {
-  return asRequest(await request<SavedProposal>('/' + id + '/' + action, { method: 'POST' }))
+export async function advanceRepair(id: number, action: 'approve' | 'complete', profile?: SyntheticProfile) {
+  const options: RequestInit = { method: 'POST' }
+  if (action === 'complete' && profile) {
+    options.headers = { 'Content-Type': 'application/json' }
+    options.body = JSON.stringify({ profile })
+  }
+  return asRequest(await request<SavedProposal>('/' + id + '/' + action, options))
+}
+
+export async function fetchVerification(id: number, signal: AbortSignal) {
+  return request<VerificationResponse>('/' + id + '/verification', { signal: AbortSignal.any([signal, AbortSignal.timeout(5000)]) })
+}
+
+export async function retryVerification(id: number) {
+  await request<SavedProposal>('/' + id + '/verification/retry', { method: 'POST' })
 }
