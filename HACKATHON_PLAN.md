@@ -1,4 +1,43 @@
-# ROAD.GIT CI — Configure 2026 Hackathon Plan
+# CURRENT STATUS — November 28, 2026 (supersedes historical entries below)
+
+> **This is the current execution plan.** Older entries in this file are timestamped planning/history notes; some describe features as pending or not yet implemented at that earlier time. See [README.md](README.md) and [ARCHITECTURE.md](ARCHITECTURE.md) for the actual current system.
+
+## Implemented and manually verified
+
+- [x] FleetGuard Labs team, assigned workspace and Kafka prefix `fleetguard-labs_`.
+- [x] Four Kafka topics: `fleetguard-labs_raw-events`, `fleetguard-labs_road-signals`, `fleetguard-labs_surface-readings`, `fleetguard-labs_road-assessments`.
+- [x] Three deployed Condense connectors: vehicle simulator, Road Signals processor, Surface Evidence processor.
+- [x] Five simulated trucks through Kafka → Condense → Kafka → Node.js → React, with live SSE updates.
+- [x] RD-012 synthetic surface demo: 12 before + 12 after readings, three simulated vehicle IDs, and actual Condense output of before/after assessments and `road_ci_verification`.
+- [x] Verified synthetic comparison: before 0.335 g RMS, after 0.0658 g RMS, 80.36% reduction, verdict `passed`. No physical repair or pothole confirmed.
+- [x] Persistent backend evidence snapshot; REST access; separate assessment Kafka consumer.
+- [x] Persistent demo Repair PR workflow with validation, conflict detection, status transitions and history; separate illustrative PR list.
+- [x] Redesigned responsive React UI with four illustrative mapped roads, live truck telemetry, RD-012 evidence, demo Repair PR and independently generated CI navigation.
+- [x] Participant reported passing backend tests (14 for latest repair feature), React lint/build and key browser checks.
+- [x] Working source backups and local app code pushed to GitHub.
+- [x] Current README and architecture / AI disclosure updated for actual project scope.
+
+## Fixed remaining work — do not continually expand scope
+
+1. **Mission 5A — Documentation/security readiness:** Update README, diagrams, AI/reuse disclosure and inspect tracked files; explicitly request rotation of Kafka credential exposed in a development screenshot. **Current active task.**
+2. **Mission 5B — Optional final target before feature freeze:** Build a minimal **repeatable, PR-linked synthetic verification** through Condense with unique run IDs **only if engineering time and temporary infrastructure permit**. The existing independent CI result must never be relabeled as PR-triggered. Do not begin a new broad feature or claim this automation exists already. Stop if it jeopardizes the deadline.
+3. **Mission 5C — Hard test and feature freeze:** Verify end-to-end simulator → Condense → backend → React, evidence comparison, demo PR status/history, mobile UI, outages and restart behavior. Protect the previously working pipeline.
+4. **Mission 5D — Demo/video and official submission:** Capture Condense logs, actual processed Kafka output and React journey; state synthetic limitations clearly; record and share a video within the rulebook's five-minute limit; audit access/secrets, make repository public **only when ready**, obtain official submission form, verify every link, submit and save receipt.
+
+## Scope boundaries and current limitations
+
+- The **five vehicles** are simulator-generated and **not** five roads.
+- The **four map roads** are illustrative. **RD-012** alone has processed synthetic surface evidence.
+- The synthetic surface data does not originate from the simulator's truck GPS/speed stream.
+- **Repair PR completion does not currently trigger Condense CI.** Synthetic CI was computed independently.
+- Condense processing is real, but the underlying measurements and claimed conditions are synthetic/illustrative; no physical repair verification or geospatial pothole detection.
+- Processor state is in memory; dataset has fixed sample IDs; Kafka retention is short and organizer-managed.
+- The organizer will provide the official submission form **Sunday November 29 after 5 PM IST**, according to the participant's latest statement. The submission deadline remains **November 29 at 11:59 PM IST** unless organizers announce otherwise.
+- Do not treat the local unauthenticated Repair PR API as a production service.
+
+---
+
+# ROAD.GIT CI — Historical Build Plan and Notes
 
 > **Living project checklist.** Update this document whenever a decision, test result or official requirement changes. This is a plan, not proof of implemented behavior.
 
@@ -12,7 +51,7 @@
 - **Idea:** Simulated vehicle observations provide evidence of possible road-surface defects; engineers manage repair pull requests; new observations help verify whether conditions improved.
 - **Data and safety:** Synthetic/licensed events only. No access to or control of live vehicles or road infrastructure.
 
-## Status as of November 27, 2026
+## Historical status snapshot — November 27, 2026
 
 ### Completed
 - [x] Hackathon team registration and Discord team post.
@@ -45,7 +84,7 @@
 
 The map and road locations are **illustrative, not real municipal GIS data**. All observations and charts currently use hand-authored fixtures.
 
-## Proposed architecture (not implemented yet)
+## Historical proposed architecture (superseded by the actual implementation)
 ```text
 Vehicle Data Simulator (synthetic events)
   -> Kafka topic: raw vehicle observations
