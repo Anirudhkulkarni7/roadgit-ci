@@ -1,49 +1,62 @@
-# ROAD.GIT CI — AI Assistance and Prebuilt Work Disclosure
+# ROAD.GIT CI — AI Assistance, Provenance and Reuse Disclosure
 
-> Living disclosure for Configure 2026. Keep this accurate and update it before final submission. This document does not claim that unfinished features are implemented.
+**Project:** ROAD.GIT CI · Configure 2026 Zeliot × Condense · FleetGuard Labs (CFG-254W)
 
-## Project ownership and participant contributions
+This document records assistance and provenance for the actual hackathon prototype. The participant directed the work and tested the running project; it would be inaccurate to claim that all code was typed manually without AI.
 
-ROAD.GIT CI is a participant-directed hackathon project. The participant:
-- Chose and refined the product direction, feature priorities and demo scope through iterative planning.
-- Specified desired UI behavior, provided implementation tasks and evaluated the resulting application.
-- Manually tested the five road-to-repair navigation scenarios and reported that all passed.
-- Ran and reported successful frontend lint and production build checks.
-- Managed the local project workflow and GitHub commits/pushes.
+## 1. Timing: prebuilt UI versus hackathon implementation
 
-These are real contributions; they should not be reduced to “only testing.” Equally, this section does **not** claim that every line of code was manually written by the participant.
+- **Before November 28, 2026, 00:00 IST (official build opening):** A React/Vite/TypeScript frontend was prepared as an illustrative UI prototype, including hand-authored road fixtures, map artwork, example repair PRs and sample Road CI cards. The organizer's rules allow prebuilt frontend work with disclosure.
+- **During November 28–29 build window:** The participant created the Kafka topics, configured/deployed Condense simulator and JavaScript processors, added the synthetic road-surface publisher, implemented the Node.js API and Kafka consumer layer, connected live telemetry and Condense road evidence to React, implemented a persisted demo Repair PR workflow and redesigned the frontend.
+- The source backups at `condense/road-signals/` and `condense/surface-evidence/` reflect separately deployed Condense applications; their presence in GitHub does not itself demonstrate successful deployment. Condense log observations and processed Kafka records were manually checked during the build.
 
-## AI assistance actually used
+## 2. AI tools and how they were used
 
-| Tool | How it was used |
+| Tool | Actual use |
 | --- | --- |
-| **OpenAI ChatGPT** | Brainstorming and refining the project concept, discussing architecture and hackathon requirements, explaining Condense/Kafka concepts, preparing frontend implementation guidance and project documentation. |
-| **OpenAI Codex (VS Code)** | AI-assisted generation and refinement of substantial parts of the prebuilt React/Vite/TypeScript frontend, including the illustrative road map, repair-request UI, sample Road CI views and road-to-repair navigation. |
+| **OpenAI ChatGPT** | Brainstorming the road-maintenance concept and hackathon scope; step-by-step guidance on Kafka, Condense and Git operations; debugging; code and application architecture planning; generating Condense processing code and Codex implementation prompts; explaining test results and limitations; submission documentation. |
+| **OpenAI Codex in VS Code** | Generated and modified substantial React, Node.js/Express and test code, including telemetry consumer/API, evidence persistence/API, frontend live updates, synthetic sensor publisher, repair workflow and redesigned UI. Codex also reported running automated tests and browser verification. |
 
-**Human validation to date:** Five road-to-repair navigation scenarios manually tested successfully; `npm run lint` and `npm run build` reported successful. No claim is made that the real streaming pipeline was tested.
+This is **AI-assisted development directed and validated by a human participant**, not a claim of independently hand-written source code.
 
-## Prebuilt frontend disclosure
+## 3. Human work and independent checks
 
-The React frontend was created **before the official November 28, 2026 build window**, with AI coding assistance. The three screens are currently static illustrative previews, using fictional road segments and hand-authored sample data. The project-specific backend and Condense/Kafka streaming system were **not** part of that prebuilt frontend work.
+The participant:
+- Registered FleetGuard Labs, obtained authorized workspace access and managed the project GitHub repository.
+- Manually created the team's four Kafka topics, configured/deployed the Condense vehicle simulator and two processor applications, and kept credentials local to the relevant configurations.
+- Investigated a broker authentication issue and received operational help from Condense mentor **Abhishek** to correct the simulator's Kafka credentials.
+- Published the synthetic before and after sensor messages and inspected Condense logs and Kafka output records.
+- Verified real processed five-truck vehicle observations, backend `/health` and `/api/road-evidence/RD-012` JSON, and a Kafka-published `road_ci_verification` event.
+- Manually tested the React journey including RD-012 evidence and demo PR create/approve/complete/navigation.
+- Reported passing backend tests and frontend build/lint after major milestones, and managed local Git commits/pushes. Exact repeatability depends on temporary organizer sandbox access.
 
-Prebuilt frontend work is permitted under the hackathon rules when disclosed. The project-specific backend and pipeline must be developed inside the official build window.
+**Test-report distinction:** Codex reported a passing suite of **14 backend tests** for the persisted PR implementation; the participant separately reported passing frontend lint/build and manual UI checks. This disclosure does not claim independent third-party auditing.
 
-## Other tools and reused assets
+## 4. Synthetic data and provenance
 
-- **Microsoft Clipchamp** is planned for the final demo video, including optional text-to-speech. Disclose its actual use only if used.
-- **Condense Vapor** is available per organizer materials. Add it here if used during implementation.
-- Before submission, document any starter templates, third-party assets, models, datasets and licenses actually reused. Don't invent credits or omit material reuse.
+- **Five truck telemetry streams** are generated by Condense's Fleet Tracking And Management demo simulator. They are simulated; they contain GPS and speed data and **do not include real road-vibration measurements**.
+- **RD-012 surface readings** are generated by `backend/scripts/publishSurfaceReadings.js` as a fixed, explicitly synthetic hackathon demo (12 before + 12 after readings). They are **not measured by the five trucks** and are not matched to their GPS coordinates.
+- **Four mapped road segments**, illustrative repair queue entries, sample CI runs and some UI graphics are hand-authored demo fixtures, **not live municipal GIS or ground-truth data**.
+- Condense performs actual calculation over the published synthetic sensor records. The recorded comparison was **0.335 g RMS before**, **0.0658 g RMS after**, **80.36% synthetic reduction** and a `passed` verdict.
+- The demo PR lifecycle and this synthetic verdict currently operate **independently**. PR completion does **not** trigger the Condense verification. No physical road repair or pothole was confirmed.
 
-## Final review checklist
+## 5. Dependencies, assets and licensing
 
-- [x] Record prebuilt frontend and ChatGPT/Codex assistance.
-- [x] Record user-reported five successful manual navigation checks and passing lint/build.
-- [ ] Update this file to reflect actual AI assistance during the 48-hour build, including any generated backend/Condense code.
-- [ ] Validate and document real Kafka/Condense behavior, backend integration and any claimed verification results.
-- [ ] List significant third-party code, datasets, assets, licenses and outside assistance.
-- [ ] Keep all passwords, tokens and personal data out of Git, screenshots, video and AI prompts.
-- [ ] Include accurate AI/prebuilt-work declarations in the final Google submission form and README.
+- Application packages include React, Vite, TypeScript, GSAP, Tailwind, lucide-react, Express, KafkaJS, dotenv, cors and nodemon. See the checked-in `frontend/package.json`, `backend/package.json` and lockfiles for versions.
+- The bundled Barlow Semi Condensed font is distributed with its [SIL Open Font License notice](frontend/public/fonts/OFL.txt). Do **not** remove the font's license text.
+- The repository has a [root MIT license](LICENSE). This does not override third-party asset or font licenses.
+- Other illustrated/static assets in `frontend/src/assets/` and `frontend/src/features/*/assets/` must be reviewed for provenance and reuse permissions before making a final public distribution claim.
+- **Microsoft Clipchamp** was considered for demo recording and optional AI narration. **Actual use has not been confirmed**; if used, disclose it and any synthesized voice in the final submission.
+- Condense platform/simulator and organizer-provided sandbox access should be credited as external infrastructure.
 
-## Suggested final submission language — revise to match completed work
+## 6. Security and final-submission reminders
 
-> ROAD.GIT CI was developed through a participant-directed workflow with AI coding assistance. The participant defined and refined features, coordinated implementation and validated the resulting application. OpenAI ChatGPT supported planning, technical guidance and documentation; OpenAI Codex assisted with substantial React frontend implementation. The frontend was prepared before the official build window, as permitted by the rules. We will disclose any further AI-assisted work and provide evidence of the working Condense pipeline in the final submission.
+- A Kafka credential was visible in a development screenshot. Treat it as exposed and **request rotation from an authorized administrator**. Update the simulator, both Condense applications and backend configuration with the new value; never paste it in a chat or commit.
+- Do not upload `backend/.env`, ignored `backend/data/` snapshots, tokens, Kafka broker secrets, credentials or screenshots showing private values.
+- A source-code scan or Git ignore check alone does **not** prove all Git history or local workspaces are secret-free. Perform a final review before making the repository public.
+- The Repair PR API is a local unauthenticated demo endpoint, not a secure production deployment.
+- Keep prebuilt work, AI-generated code, the synthetic dataset and independent CI semantics accurately disclosed in the README, video and official submission.
+
+## 7. Submission statement (adapt to the actual final artifacts)
+
+> ROAD.GIT CI was participant-directed and built with extensive AI assistance. A React illustrative UI existed before the official build window as permitted by the rules. The participant configured and validated two actual Condense Kafka streaming transforms, used Codex and ChatGPT to help implement the Node.js/React application and tests, and tested the end-to-end synthetic evidence demonstration. The Road CI result reflects real processing of **simulated measurements**, not physical pothole detection or repair verification. A saved repair PR does not currently launch a new Condense verification run.
