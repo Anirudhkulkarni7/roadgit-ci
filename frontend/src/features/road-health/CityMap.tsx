@@ -45,7 +45,7 @@ export function CityMap({ selected, onSelect }: { selected: Road; onSelect: (r: 
   const offsetX = Math.max(800 * (1 - factor), Math.min(0, 400 - x * factor))
   const offsetY = Math.max(420 * (1 - factor), Math.min(0, 210 - y * factor))
   return <section className="panel map-panel">
-    <header className="panel-heading"><MapIcon size={18}/><h2>Road network map</h2>
+    <header className="panel-heading"><MapIcon size={18}/><h2>Road network map</h2><span className="map-demo">Illustrative</span>
       <button className="map-labels" aria-pressed={labels} onClick={() => setLabels(!labels)}><Tags size={14}/>Labels</button>
     </header>
     <div className="map-stage">

@@ -35,3 +35,28 @@
   .fleet-table th[scope="row"] { grid-column: 1 / -1; }
   .fleet-table td::before { display: block; content: attr(data-label); font: 11px/1.6 Inter, "Segoe UI", sans-serif; color: var(--muted); }
 }
+.telemetry .fleet-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; padding: 0; border: 0; background: linear-gradient(110deg,#1a292b,#152027 60%); }
+.fleet-metrics > div { padding: 12px 18px; }
+.fleet-metrics > div + div { border-left: 1px solid var(--line); }
+.fleet-metrics dt { display: flex; align-items: center; gap: 7px; font: 11px var(--mono); }
+.fleet-metrics dt svg { width: 15px; height: 15px; color: var(--accent); }
+.fleet-metrics dd { font: 600 clamp(23px,2vw,32px)/1.08 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 8px; }
+.fleet-metrics dd time { font: 600 clamp(16px,1.5vw,23px) var(--display); }
+.fleet-metrics dd.kafka-reading { font-size: clamp(19px,1.7vw,25px); }
+.kafka-reading::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); margin-right: 8px; vertical-align: middle; }
+.kafka-reading[data-connected=true]::before { background: var(--accent); box-shadow: 0 0 0 4px #7ce1ca12; }
+.feed-status[data-tone=live] i { animation: signal 3.6s ease-out infinite; }
+@keyframes signal { 0%,65%,100% { box-shadow: 0 0 0 0 transparent; } 80% { box-shadow: 0 0 0 3px #7ce1ca30; } }
+.metric-update { animation: update-color .45s ease-out; }
+@keyframes update-color { from { color: var(--accent); } }
+.telemetry-heading { border-top: 1px solid var(--line); }
+.fleet-table-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.fleet-table :is(td, th) { padding-block: 12px; }
+@media(max-width:680px) {
+ .telemetry .fleet-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ .fleet-metrics > div { padding: 10px 12px; }
+ .fleet-metrics > div:nth-child(3) { border-left: 0; }
+ .fleet-metrics > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+ .fleet-metrics dt { font-size: 10px; }
+ .fleet-metrics dd { margin-top: 4px; }
+}

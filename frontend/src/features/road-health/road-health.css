@@ -30,7 +30,7 @@
 .road-marker:hover .marker-halo, .is-selected .marker-halo { opacity: 1; }
 .road-marker:focus-visible { outline: none; }
 .road-marker:focus-visible .marker-halo { stroke: white; stroke-width: 3px; opacity: 1; }
-.is-selected .marker-halo { transform-box: fill-box; transform-origin: center; animation: marker-pulse 2.8s ease-in-out infinite; }
+.is-selected .marker-halo { stroke-width: 2; }
 @keyframes marker-pulse { 50% { transform: scale(1.13); fill-opacity: .21; } }
 .map-location, .map-controls, .compass { position: absolute; background: #0d1723ef; border: 1px solid #455464; box-shadow: 0 2px 8px #070c134d; border-radius: 6px; }
 .map-location { left: 13px; top: 13px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; color: #d8e2ec; font-size: 10.5px; }
@@ -137,3 +137,48 @@
   .search input { width: 70px; }
   .inspector-body { column-gap: 10px; }
 }
+.health-screen { gap: 16px; }
+.intelligence-head, .intelligence-tools, .segment-link, .segment-link b, .action-primary { display: flex; align-items: center; }
+.intelligence-head, .intelligence-tools { justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.intelligence-head .page-title, .ci-heading .page-title { margin: 3px 0; }
+.intelligence-head p { color: var(--muted); font-size: 13px; }
+.action-primary, .pr-screen .pr-primary { background: var(--lime); border: 1px solid #dff7a3; color: #1c2813; border-radius: 7px; font-weight: 650; }
+.action-primary { min-height: 40px; gap: 8px; padding: 8px 14px; font-size: 13px; font-weight: 650; }
+.action-primary:hover, .pr-screen .pr-primary:hover { background: #e9ffac; box-shadow: 0 2px 13px #dcf68c16; }
+.segment-picker { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+.segment-picker select { color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 8px; font: 12px var(--mono); max-width: 100%; }
+.intelligence-split { display: grid; grid-template-columns: minmax(0,1.42fr) minmax(0,1fr); gap: 14px; align-items: start; }
+.map-stack { display: grid; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.map-stack .map-panel { border-radius: 0; border: 0; }
+.map-stack .map-stage { flex: none; min-height: 0; height: clamp(252px,min(23vw,calc(100dvh - 502px)),385px); }
+.map-stack .map-art { background: #192a34; }
+.map-camera image { filter: saturate(.82) contrast(1.12); }
+.map-demo { color: var(--amber); border: 1px solid #66563f; border-radius: 4px; font: 10px var(--mono); padding: 3px 6px; }
+.map-controls button { width: 34px; height: 34px; }
+.segment-link { color: var(--ink); justify-content: flex-start; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--line); text-align: left; }
+.segment-link > svg { color: var(--lime); }
+.segment-link strong { font: 600 18px var(--display); }
+.segment-link span, .segment-link b { color: var(--muted); font: 11px var(--mono); }
+.segment-link b { margin-left: auto; gap: 4px; color: var(--lime); }
+.segment-link:hover { background: #203031; }
+.directory-workspace { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(250px,1fr); gap: 14px; align-items: start; }
+.directory-workspace > .kicker, .directory-workspace > .summary { grid-column: 1/-1; }
+@media(max-width:900px) { .intelligence-split { grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); } }
+@media(max-width:760px) {
+ .intelligence-split, .directory-workspace { grid-template-columns: minmax(0,1fr); }
+ .map-stack .map-stage { height: auto; aspect-ratio: 1.9; }
+ .intelligence-tools { align-items: start; }
+}
+@media(max-width:500px) {
+ .intelligence-head { align-items: start; }
+ .intelligence-head .action-primary { min-height: 40px; }
+ .segment-picker { justify-content: space-between; width: 100%; }
+ .health-screen { gap: 12px; }
+ .map-stack .map-stage { aspect-ratio: 1.44; }
+ .segment-link { padding: 10px; gap: 5px; }
+ .segment-link b { font-size: 10px; }
+ .intelligence-tools .view-switch { width: 100%; }
+ .intelligence-tools .view-switch button { flex: 1; white-space: nowrap; font-size: 11px; }
+}
+@media(max-width:359px) { .intelligence-tools .view-switch svg { display: none; } }
+.directory-evidence { color: var(--lime); font-size: 13px; }

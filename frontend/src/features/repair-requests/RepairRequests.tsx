@@ -9,14 +9,14 @@ import { StatusIcon } from './RequestStatus'
 import { advanceRepair, listRepairs } from './api'
 import './repair-requests.css'
 
-export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenChecks }: {
+export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenChecks, creating, onCreate, onDismiss }: {
   initialRoad?: Segment; requestId?: number; onSelectSaved: (id: number) => void; onOpenChecks: (roadId: string) => void
+  creating: boolean; onCreate: () => void; onDismiss: () => void
 }) {
   const [sample, setSample] = useState(() =>
     initialRoad ? requests.find(item => item.roadId === initialRoad.id) : requests[0]
   )
   const [filter, setFilter] = useState<Status | null>(null)
-  const [creating, setCreating] = useState(false)
   const [illustrative, showIllustrative] = useState(false)
   const [saved, setSaved] = useState<RepairRequest[]>([])
   const [loading, setLoading] = useState(true)
@@ -47,7 +47,6 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
 
   function created(item: RepairRequest) {
     setSaved(rows => [item, ...rows])
-    setCreating(false)
     showIllustrative(false)
     setFilter(null)
     setActionError('')
@@ -92,12 +91,12 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
     <header className="pr-hero">
       <div className="pr-hero-copy">
         <div className="pr-context"><MapPin size={13}/>Bengaluru Central<span> / </span>Demo repair workflow</div>
-        <h1>Repair Pull Requests</h1>
+        <h1 className="page-title">Repair Pull Requests</h1>
         <p>Review roadwork proposals, agency plans, and repair windows.</p>
-        <button className="pr-primary" disabled={loading || loadError || busy} onClick={() => setCreating(true)}><Plus size={16}/>Create Repair PR</button>
       </div>
+      <button className="pr-primary" disabled={loading || loadError || busy} onClick={onCreate}><Plus size={16}/>Create demo PR</button>
     </header>
-    <div className="pr-sources" role="group" aria-label="Request source">
+    <div className="pr-sources view-switch" role="group" aria-label="Request source">
       {[{ label: 'Saved demo PRs', samples: false }, { label: 'Illustrative sample PRs', samples: true }].map(({ label, samples }) => <button key={label} className="pr-secondary"
         disabled={busy} aria-pressed={illustrative === samples} onClick={() => {
           showIllustrative(samples); setFilter(null); setActionError('')
@@ -117,7 +116,7 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
     <div className="pr-columns">
       <RequestQueue items={items} selected={selected} filter={filter} onSelect={inspect} onClear={() => setFilter(null)}/>
       <aside ref={details} id="pr-details" tabIndex={-1} className="panel pr-details" aria-label={selected ? 'Details of repair PR ' + selected.id : 'Request details'}>
-        {selected ? <><RequestDetails item={selected}/>
+        {selected ? <RequestDetails item={selected} demo={!illustrative}>
           {!illustrative && <div className="pr-actions">
             {selected.status === 'Proposed' && <button className="pr-primary" disabled={busy} onClick={() => advance('approve')}>Approve proposal</button>}
             {selected.status === 'Approved' && <button className="pr-primary" disabled={busy} onClick={() => advance('complete')}>Mark demo work completed</button>}
@@ -126,12 +125,12 @@ export function RepairRequests({ initialRoad, requestId, onSelectSaved, onOpenCh
               <button className="pr-secondary" onClick={() => onOpenChecks(selected.roadId)}>View independent Road CI result</button>
             </>}
           </div>}
-        </> : <div className="pr-detail-body">
-          <h2>{items.length ? 'Select a repair PR' : 'No matching repair PRs'}</h2>
+        </RequestDetails> : <div className="pr-detail-body">
+          <h2>{items.length ? 'Select a repair PR' : !illustrative && !queue.length ? 'Your first demo proposal' : 'No matching repair PRs'}</h2>
           {!illustrative && !queue.length && <p className="pr-description">Create a proposal to start the demo workflow.</p>}
         </div>}
       </aside>
     </div></>}
-    {creating && <RequestForm roadId={initialRoad?.id ?? selected?.roadId ?? 'RD-012'} onSaved={created} onDismiss={() => setCreating(false)}/>}
+    {creating && <RequestForm roadId={initialRoad?.id ?? selected?.roadId ?? 'RD-012'} onSaved={created} onDismiss={onDismiss}/>}
   </div>
 }

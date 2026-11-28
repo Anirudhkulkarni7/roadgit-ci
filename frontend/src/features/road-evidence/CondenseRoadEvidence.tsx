@@ -9,14 +9,15 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
 })
 const readable = (value: string) => value.replaceAll('_', ' ')
 
-function PhaseReading({ label, event }: { label: string; event: Assessment | null }) {
-  return <div className="evidence-cell">
+function PhaseReading({ label, event, ceiling }: { label: string; event: Assessment | null; ceiling: number }) {
+  return <div className="evidence-cell" data-phase={event?.phase}>
     <h3>{label} assessment</h3>
     {event ? <>
       <p className="evidence-status-text">{readable(event.assessment_status)}</p>
       <div className="evidence-value" aria-label="Mean vibration">
         {event.metrics.mean_vibration_rms_g} <small>g RMS mean</small>
       </div>
+      <div className="mean-track" aria-hidden="true"><i style={{ transform: 'scaleX(' + (ceiling > 0 ? event.metrics.mean_vibration_rms_g / ceiling : 0) + ')' }}/></div>
       <p className="evidence-caption">{event.metrics.sample_count} samples · {event.metrics.simulated_vehicle_count} simulated vehicles</p>
     </> : <p className="evidence-caption">No {label.toLowerCase()} assessment received.</p>}
   </div>
@@ -47,13 +48,15 @@ function Provenance({ road }: { road: RoadEvidence }) {
   </details>
 }
 
-export function CondenseRoadEvidence({ roadId, title = 'Condense Road Evidence' }: { roadId: string; title?: string }) {
+export function CondenseRoadEvidence({ roadId, title = 'Condense Road Evidence', showCriteria = false }: { roadId: string; title?: string; showCriteria?: boolean }) {
   const response = useRoadEvidence(roadId)
   const headingId = useId()
   const kafka = response.status === 'loading' ? undefined : response.kafka
   const road = response.status === 'ready' ? response.road : null
   const hasEvents = road && (road.before || road.after || road.verification)
   const verification = road?.verification
+  // Each phase mean uses the same zero baseline and scale.
+  const ceiling = Math.max(road?.before?.metrics.mean_vibration_rms_g ?? 0, road?.after?.metrics.mean_vibration_rms_g ?? 0)
   const connection = kafka ? (kafka.connected ? 'Kafka connected' : 'Kafka disconnected') :
     response.status === 'loading' ? 'Checking Kafka' : 'Kafka status unknown'
 
@@ -70,8 +73,8 @@ export function CondenseRoadEvidence({ roadId, title = 'Condense Road Evidence' 
     </p>}
     {road && hasEvents ? <>
       <div className="evidence-grid">
-        <PhaseReading label="Before" event={road.before}/>
-        <PhaseReading label="After" event={road.after}/>
+        <PhaseReading label="Before" event={road.before} ceiling={ceiling}/>
+        <PhaseReading label="After" event={road.after} ceiling={ceiling}/>
         <div className="evidence-cell evidence-verdict">
           <h3>CI verification</h3>
           {verification ? <>
@@ -83,6 +86,12 @@ export function CondenseRoadEvidence({ roadId, title = 'Condense Road Evidence' 
           </> : <p className="evidence-caption">No verification received.</p>}
         </div>
       </div>
+      {showCriteria && verification && <section className="ci-criteria">
+        <h3>Condense verification criteria</h3>
+        <dl><div><dt>Elevated baseline</dt><dd>≥ {verification.thresholds.elevatedBeforeG} g RMS</dd></div>
+          <div><dt>After mean</dt><dd>≤ {verification.thresholds.lowAfterG} g RMS</dd></div>
+          <div><dt>Minimum reduction</dt><dd>≥ {verification.thresholds.minimumReductionPct}%</dd></div></dl>
+      </section>}
       <Provenance road={road}/>
     </> : <p className="evidence-empty" role="status">
       {response.status === 'loading' ? 'Loading road evidence…' : response.status === 'unavailable' ?
