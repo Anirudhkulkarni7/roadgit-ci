@@ -14,12 +14,23 @@ function validMetrics(metrics) {
     nonnegative(metrics.max_vibration_rms_g);
 }
 
+function validCorrelation(event) {
+  if (!Object.hasOwn(event, 'run_id') && !Object.hasOwn(event, 'repair_pr_id')) return true;
+  if (event.road_id !== 'RD-012' || typeof event.run_id !== 'string' ||
+      !/^[a-zA-Z0-9_-]{1,80}$/.test(event.run_id) || !positiveCount(event.repair_pr_id)) return false;
+  if (event.event_type === 'road_assessment') {
+    return event.assessment_id === event.road_id + ':' + event.phase + ':run:' + event.run_id;
+  }
+  return event.event_type === 'road_ci_verification' &&
+    event.verification_id === event.road_id + ':verification:run:' + event.run_id;
+}
+
 function isEvidence(event) {
   if (event?.schema_version !== '1.0' || !text(event.road_id) ||
       !text(event.processed_at) || !Number.isFinite(Date.parse(event.processed_at)) ||
       event.evidence_source !== 'synthetic_hackathon_demo' || event.evidence_quality !== 'synthetic_only' ||
       !nonnegative(event.thresholds?.elevatedBeforeG) || !nonnegative(event.thresholds.lowAfterG) ||
-      !nonnegative(event.thresholds.minimumReductionPct)) return false;
+      !nonnegative(event.thresholds.minimumReductionPct) || !validCorrelation(event)) return false;
 
   if (event.event_type === 'road_assessment') {
     return text(event.assessment_id) && ['before', 'after'].includes(event.phase) &&
