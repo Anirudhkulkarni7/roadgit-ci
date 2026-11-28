@@ -191,3 +191,27 @@
  .pr-screen .pr-filters { gap: 4px; }
  .pr-screen .pr-filter { padding: 5px 8px; }
 }
+
+/* PR-linked CI uses the existing repair detail visual language. */
+.pr-ci-controls, .pr-ci-result { display: grid; gap: 10px; min-width: 0; }
+.pr-ci-controls label { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
+.pr-ci-controls select { width: 100%; min-width: 0; padding: 9px; border: 1px solid var(--line); border-radius: 6px; color: #e2e9ef; background: #0e151e; font: inherit; }
+.pr-ci-result { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--panel); }
+.pr-ci-result header { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-ci-result header svg { color: var(--accent); }
+.pr-ci-result header h3 { margin: 0; font-size: 15px; }
+.pr-ci-result header span { margin-left: auto; font: 11px var(--mono); color: var(--muted); }
+.pr-ci-status { font-weight: 650; font-size: 14px; margin: 0; }
+.pr-ci-status[data-status=passed] { color: #6ed6a4; }
+.pr-ci-status[data-status=failed], .pr-ci-status[data-status=publish_failed] { color: #f29292; }
+.pr-ci-status[data-status=insufficient_evidence], .pr-ci-status[data-status=awaiting_retry] { color: #f0c579; }
+.pr-ci-id { overflow-wrap: anywhere; font: 11px/1.6 var(--mono); color: var(--muted); margin: 0; }
+.pr-ci-result .pr-description { margin: 0; overflow-wrap: anywhere; }
+.pr-ci-metrics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.pr-ci-metrics div { padding: 9px; border: 1px solid var(--line); border-radius: 6px; display: grid; gap: 5px; }
+.pr-ci-metrics span { font-size: 11px; color: var(--muted); }
+.pr-ci-metrics strong { font-size: 15px; overflow-wrap: anywhere; }
+.pr-ci-metrics small { font-size: 10px; font-weight: 400; }
+.ci-screen .pr-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ci-screen .pr-actions a { text-decoration: none; }
+@media (max-width: 430px) { .pr-ci-metrics { grid-template-columns: 1fr; } }
