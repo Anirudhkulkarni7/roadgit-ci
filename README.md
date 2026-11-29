@@ -20,6 +20,13 @@ Road maintenance teams need a coordinated way to propose repairs, avoid overlapp
 
 Git terminology is a workflow metaphor; the app does not create real GitHub pull requests.
 
+## Demo and submission artifacts
+
+- [Pitch and technical demonstration (4:43, unlisted YouTube)](https://youtu.be/5fvtwYUPp9w)
+- [FleetGuard Labs.zip — architecture diagram and actual Condense pipeline image](https://drive.google.com/file/d/1LB0KnTp0wjYJqzH2xyuPdUO30LktnBky/view?usp=sharing)
+
+The participant verified both links in an incognito browser and downloaded the ZIP. The demo uses AI narration and captions; see [AI_USAGE.md](AI_USAGE.md).
+
 ## Architecture
 
 ```mermaid
@@ -93,7 +100,7 @@ The three connectors were deployed in the assigned FleetGuard Labs workspace. Th
 
 To reproduce deployment with organizer authorization, use the assigned workspace and topics, configure the simulator's Fleet Tracking And Management source to the raw topic, and publish the two JavaScript apps using their checked-in source and Dockerfiles. Configure the authorized Kafka credentials in private connector settings, use plain Docker image names (not registry URLs), deploy one replica per processor and verify logs and output messages. Local source changes do not automatically update Condense. Do not duplicate the existing deployments or use another team's resources.
 
-**Jury access:** The running connectors are in FleetGuard Labs (CFG-254W). Access must be arranged through organizer-approved workspace permissions or secure access instructions; no credentials are provided in this repository. The final submission must include verified pipeline access. Sandbox availability and permissions are organizer-controlled.
+**Jury access:** Open https://app.condense.io/pipelines using the organizer-authorized judge account and select the FleetGuard Labs workspace (CFG-254W). Organizer mentor Abhishek confirmed that judges already have access. The three running connectors are also shown in the demo video. No passwords are included; sandbox availability and permissions are organizer-controlled.
 
 ## Reproduce the demo
 
@@ -145,7 +152,7 @@ npm run lint
 npm run build
 ```
 
-Participant-reported final run at source commit `0dc727c`: **24 backend + 5 Condense + 4 frontend tests passed**, lint and build passed. Automated tests use mocks/isolated fixtures; separate live checks verified the three PR outcomes, result isolation, backend persistence, SSE recovery, blocked-stream REST fallback, SSE restoration and a newly triggered passing result dialog. Final clean-install reproduction and jury access checks remain to be completed.
+Participant-reported final run at source commit `0dc727c`: **24 backend + 5 Condense + 4 frontend tests passed**, lint and build passed. Automated tests use mocks/isolated fixtures; separate live checks verified the three PR outcomes, result isolation, backend persistence, SSE recovery, blocked-stream REST fallback, SSE restoration and a newly triggered passing result dialog. A separate fresh clone also passed dependency installation, all 33 tests, lint and build. Organizer-confirmed jury access and participant-observed running connector logs were checked separately.
 
 ## Limitations, challenges and next steps
 
@@ -154,7 +161,7 @@ Participant-reported final run at source commit `0dc727c`: **24 backend + 5 Cond
 - Condense keeps run state in memory (bounded to 100 active runs, one-hour idle expiry); restart recovery and exactly-once delivery are not guaranteed. Retry resends the same batch, not a new verdict override.
 - Kafka retention is short (approximately 30 minutes); organizer infrastructure is temporary. Stored evidence may not be available on a new machine.
 - The local demo repair API is unauthenticated; do not expose it as a public write-enabled service.
-- Participant dependency scans reported zero frontend and backend production vulnerabilities; two moderate development-only Nodemon/minimatch warnings remain. Targeted secret/history checks are not exhaustive security clearance.
+- Participant dependency scans reported zero frontend and backend production vulnerabilities; two moderate development-only Nodemon/minimatch warnings remain. Gitleaks 8.30.1 reported no leaks across 63 commits before final documentation updates. Targeted checks are not exhaustive security clearance.
 - Production next steps: real calibrated vibration data, geospatial matching, durable stream state, authenticated municipal workflows and field validation.
 
 ## License and disclosure
