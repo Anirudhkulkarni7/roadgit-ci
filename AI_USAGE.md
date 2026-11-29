@@ -39,10 +39,17 @@ The participant provided direction, managed branches and local builds, reviewed 
 
 See frontend/package.json, backend/package.json and their lockfiles for versions. Libraries include React, Vite, TypeScript, GSAP, Tailwind, Lucide, Express, KafkaJS, dotenv, cors and Nodemon. The root [MIT license](LICENSE) applies to project code; third-party components retain their own licenses. The bundled Barlow font retains its [SIL Open Font License](frontend/public/fonts/OFL.txt). Final third-party asset and package metadata review remains required.
 
-Microsoft Clipchamp/OBS and optional synthesized narration were considered for the video; actual use and any additional AI assistance must be recorded once the final video exists.
+## Video, pitch and submission assets
+
+- OpenAI ChatGPT assisted with the pitch concept, scripts, architecture diagram and five presentation slide images, as well as recording, editing and submission guidance.
+- Windows Snipping Tool was used by the participant to capture actual application and running Condense footage. Microsoft Clipchamp (browser) was used to assemble the video, generate AI narration (English US, Andrew Multilingual, neutral, low pitch, 1x pace), add transitions and generate automatic captions. The participant manually reviewed and corrected the video.
+- No celebrity voice imitation, stock soundtrack or extra sound effects were selected for the final edit.
+- The conflict illustration is a labeled sample; the saved repair workflow and verification outputs are actual demo execution on synthetic data. The completion click was missed in the final recording; the footage shows the ensuing verification and recorded outcomes rather than a fabricated click.
+- The participant exported at 1080p, reviewed playback and verified the unlisted YouTube video in an incognito window. Demo (4:43): https://youtu.be/5fvtwYUPp9w .
+- The AI-assisted architecture diagram and actual Condense canvas screenshot were packaged together and the participant verified download access. No physical road measurements or third-party endorsement are claimed.
 
 ## 6. Submission and security
 
-Keep credentials and runtime snapshots out of Git, screenshots and video. Targeted tracked-file/history checks and a local exact-current-password scan passed; these are not comprehensive security clearance. Any exposed secrets require authorized remediation under the rules. The local write API is unauthenticated and must not be publicly exposed as a production service.
+Keep credentials and runtime snapshots out of Git, screenshots and video. Targeted tracked-file/history checks and a local exact-current-password scan passed. The participant also ran Gitleaks 8.30.1 with all local Git refs on November 29: 63 commits scanned, approximately 641.88 KB, no leaks detected. These checks are not comprehensive security clearance. Any exposed secrets require authorized remediation under the rules. The local write API is unauthenticated and must not be publicly exposed as a production service.
 
 The README, video and form must describe genuine Condense processing of synthetic evidence, the separate independent and linked verification semantics, prebuilt frontend, reused assets and AI assistance accurately.
