@@ -36,17 +36,25 @@ Abhishek posted the following requirements in Discord; submissions opened earlie
 
 Latest technical guidance: cloned data belongs in /home/condense/workspace; Docker image names must be plain names, not URLs. Existing processors were manually uploaded and published with plain image names. No additional connectors or topics are needed.
 
+## Finalization status — November 29
+
+- [x] Fresh clone: clean dependency installation, all 33 tests, lint and production build passed.
+- [x] Unused template assets removed; root MIT and Barlow font license present.
+- [x] Fast-forward merged tested implementation to main; engineering freeze at 483c70a318849cf6f9c81496a0c52b1f238a51b4.
+- [x] Three running Condense connectors and actual processor logs checked; mentor confirmed judge workspace access.
+- [x] Architecture diagram and actual pipeline screenshot packaged as FleetGuard Labs.zip; participant verified incognito preview and download: https://drive.google.com/file/d/1LB0KnTp0wjYJqzH2xyuPdUO30LktnBky/view?usp=sharing
+- [x] Pitch and technical demo exported at 1080p, 4:43, with AI narration, captions, real screen recordings and explicit synthetic-data limitations; participant reviewed playback and verified unlisted video access: https://youtu.be/5fvtwYUPp9w
+- [x] Gitleaks 8.30.1 scan of all local Git refs reported 63 commits and no detected leaks before final documentation commits.
+- [x] README and AI_USAGE updated with actual video tools, demo links, access and validation details.
+
 ## Remaining tasks in order
 
-- [ ] Confirm final result-dialog dismissal and no repeat on historical reload; final narrow layout review as necessary.
-- [ ] Verify clean dependency install and reproducible setup; do not run a second backend with the same consumer groups.
-- [ ] Review updated README, ARCHITECTURE and AI_USAGE; verify license and asset provenance, package metadata, final secret clearance. Prior exposed credential remediation is not confirmed; targeted scans alone are not clearance.
-- [ ] Merge the accepted feature branch to main preserving history; obtain final source SHA and freeze development.
-- [ ] Verify three running Condense connectors and actual Kafka input/output; arrange organizer-approved jury access, keep credentials private.
-- [ ] Produce actual architecture diagram and pipeline screenshot; ZIP them as FleetGuard Labs.zip; share and verify access.
-- [ ] Script and record <=5-minute video showing mobility problem, actual input events, running Condense pipeline, transformed output and frontend repair/CI journey. Explain synthetic limitations. Update actual narration/editing AI disclosures.
-- [ ] Verify public repository, license, final SHA, video, ZIP and jury access; make public only after security clearance.
-- [ ] Submit Microsoft Form before internal target and save receipt/ID/timestamp. Do not change submitted behavior after deadline.
+- [ ] Synchronize final documentation; rerun secret scan over the updated refs, check dependency audit and confirm authorized remediation of any previously exposed credential. Scans alone do not establish complete security clearance.
+- [ ] Final review of license/asset provenance and media disclosures; no comprehensive third-party security or licensing audit claimed.
+- [ ] Make the repository public after clearance, verify incognito access and record final full commit SHA.
+- [ ] Final Condense connector health and submission link checks. Judge access was confirmed by the mentor; no credentials in the form.
+- [ ] Submit official Microsoft Form and save receipt/ID/timestamp. Do not change submitted behavior after deadline.
+- [ ] Optional after submission: public LinkedIn/Instagram showcase, #Configure26, tag Zeliot or @condense.io as appropriate and share post link in Discord #showcase. Per organizer announcement, separate engagement prize pool is ₹75,000, counted through Dec 2, 2026 at 23:59 IST. Genuine engagement only; does not affect project judging.
 
 ## Judging focus
 
